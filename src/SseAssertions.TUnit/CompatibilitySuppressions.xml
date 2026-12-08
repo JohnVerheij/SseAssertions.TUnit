@@ -2,31 +2,199 @@
 <!-- https://learn.microsoft.com/dotnet/fundamentals/package-validation/diagnostic-ids -->
 <Suppressions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Suppression>
-    <DiagnosticId>CP0001</DiagnosticId>
-    <Target>T:TUnit.Assertions.Extensions.SseStream_HasSseContentType_Bool_Assertion</Target>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:SseAssertions.TUnit.SseHasEventAssertion.WithAnyId</Target>
     <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
     <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:SseAssertions.TUnit.SseStreamAndHttpAssertions.HasSseContentType(SseAssertions.SseStream,System.Boolean)</Target>
+    <Target>M:SseAssertions.TUnit.SseResponseHasEventAssertion.WithAnyId</Target>
     <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
     <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0002</DiagnosticId>
-    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseContentType(TUnit.Assertions.Core.IAssertionSource{SseAssertions.SseStream},System.Boolean,System.String)</Target>
+    <Target>M:SseAssertions.TUnit.SseStreamHasEventAssertion.WithAnyId</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.EndsCleanlyOnCancellation(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Threading.CancellationToken,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasFirstSseEvent(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.String,System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseEventsInOrder(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Collections.Generic.IReadOnlyList{System.String},System.Boolean,System.Threading.CancellationToken,System.String,System.String,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseEventsInOrder(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseEventsInOrder``1(TUnit.Assertions.Core.IAssertionSource{``0},System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirective(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Nullable{System.Int32},System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirective(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Threading.CancellationToken,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirective``1(TUnit.Assertions.Core.IAssertionSource{``0},System.Threading.CancellationToken,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirectiveFirst(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Int32,System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirectiveFirst(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Threading.CancellationToken,System.String)</Target>
+    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:SseAssertions.TUnit.SseHasEventAssertion.WithAnyId</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:SseAssertions.TUnit.SseResponseHasEventAssertion.WithAnyId</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:SseAssertions.TUnit.SseStreamHasEventAssertion.WithAnyId</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.EndsCleanlyOnCancellation(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Threading.CancellationToken,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasFirstSseEvent(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.String,System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseEventsInOrder(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Collections.Generic.IReadOnlyList{System.String},System.Boolean,System.Threading.CancellationToken,System.String,System.String,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseEventsInOrder(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseEventsInOrder``1(TUnit.Assertions.Core.IAssertionSource{``0},System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirective(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Nullable{System.Int32},System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirective(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Threading.CancellationToken,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirective``1(TUnit.Assertions.Core.IAssertionSource{``0},System.Threading.CancellationToken,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirectiveFirst(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Int32,System.Threading.CancellationToken,System.String,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0002</DiagnosticId>
+    <Target>M:TUnit.Assertions.Extensions.SseStreamAndHttpAssertions.HasSseRetryDirectiveFirst(TUnit.Assertions.Core.IAssertionSource{System.Net.Http.HttpResponseMessage},System.Threading.CancellationToken,System.String)</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
+    <IsBaselineSuppression>true</IsBaselineSuppression>
+  </Suppression>
+  <Suppression>
+    <DiagnosticId>CP0003</DiagnosticId>
+    <Target>SseAssertions.TUnit, Version=0.9.0.0, Culture=neutral, PublicKeyToken=null</Target>
     <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
     <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
   <Suppression>
     <DiagnosticId>CP0003</DiagnosticId>
-    <Target>SseAssertions.TUnit, Version=0.8.0.0, Culture=neutral, PublicKeyToken=null</Target>
-    <Left>lib/net10.0/SseAssertions.TUnit.dll</Left>
-    <Right>lib/net10.0/SseAssertions.TUnit.dll</Right>
+    <Target>SseAssertions.TUnit, Version=0.9.0.0, Culture=neutral, PublicKeyToken=null</Target>
+    <Left>lib/net11.0/SseAssertions.TUnit.dll</Left>
+    <Right>lib/net11.0/SseAssertions.TUnit.dll</Right>
     <IsBaselineSuppression>true</IsBaselineSuppression>
   </Suppression>
 </Suppressions>

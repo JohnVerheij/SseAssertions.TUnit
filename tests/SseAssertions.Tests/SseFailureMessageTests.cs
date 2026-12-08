@@ -400,4 +400,26 @@ internal sealed class SseFailureMessageTests
         await Assert.That(() => SseFailureMessage.CancellationCutRead(0, 0, null!))
             .Throws<ArgumentNullException>();
     }
+
+    [Test]
+    public async Task EventIdsNotAsExpected_RendersTheViolationAndUpToTwentyIds(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var ids = new List<string?> { null, "a" + Environment.NewLine + "b" };
+        for (var i = 0; i < 20; i++)
+        {
+            ids.Add(i.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        var none = SseFailureMessage.EventIdsNotAsExpected("e", "no event arrived", []);
+        var listed = SseFailureMessage.EventIdsNotAsExpected("e", "event 1 carries no id", ["7", null]);
+        var cut = SseFailureMessage.EventIdsNotAsExpected("e", "event 1 carries no id", ids);
+
+        await Assert.That(none).IsEqualTo("no event arrived");
+        await Assert.That(listed).IsEqualTo("event 1 carries no id" + LineFeed + "  ids: \"7\", <absent>");
+        await Assert.That(cut).StartsWith("event 1 carries no id" + LineFeed + "  ids: <absent>, \"a");
+        await Assert.That(cut).EndsWith("\"17\", … (2 more)");
+    }
+
+    private static readonly string LineFeed = ((char)10).ToString();
 }
