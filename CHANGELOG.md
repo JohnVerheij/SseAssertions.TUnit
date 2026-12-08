@@ -15,6 +15,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-08: the token without its name, WithAnyId, a producer-test recipe
+
+### BREAKING
+
+- **A method group whose delegate type the compiler has to infer** no longer compiles where the group now holds a shorter form too (see Added): `var f = Assert.That(response).EndsCleanlyOnCancellation;`, and the same for `HasFirstSseEvent`, `HasSseEventsInOrder` and `HasSseRetryDirective` on an `HttpResponseMessage`; `var f = Assert.That(stream).HasSseEventsInOrder;` and `HasSseRetryDirective` on a `Stream`; and `var f = SseStreamAndHttpAssertions.HasSseRetryDirective<MemoryStream>;` and `HasSseEventsInOrder<MemoryStream>` in `TUnit.Assertions.Extensions` (CS8917), also assigned to `object` or `Delegate` (CS8917) or cast to `Delegate` (CS0030). Migration: give the delegate type, such as a `Func<...>` with the full form's parameters. A method group with a given delegate type, and one of the source class `SseAssertions.TUnit.SseStreamAndHttpAssertions`, are unaffected.
+- **In a project that sets `LangVersion` below 13**, where the compiler ignores the overload resolution priority of the shorter forms (see Added), a call that names the token (`cancellationToken: ct`) or passes `default` for an optional argument is ambiguous (CS0121), and a call whose trailing arguments are all `default` (after any leading arguments) can bind a shorter form, which turns the `Content-Type` check on, as `HasSseRetryDirective(5, default, default, default)` does. A .NET 10 or .NET 11 project uses C# 14 or later unless it lowers the version. Migration: use C# 13 or later, or pass every argument.
+
+### Added
+
+- **`EndsCleanlyOnCancellation(cancellationToken)`**, **`HasFirstSseEvent(eventName, cancellationToken)`**, **`HasSseEventsInOrder(eventNames, cancellationToken)`**, **`HasSseEventsInOrder(eventNames, strictOrdering, cancellationToken)`**, **`HasSseRetryDirective(cancellationToken)`**, **`HasSseRetryDirective(millis, cancellationToken)`**, **`HasSseRetryDirectiveFirst(cancellationToken)`** and **`HasSseRetryDirectiveFirst(millis, cancellationToken)`** on an `HttpResponseMessage`, and **`HasSseEventsInOrder(eventNames, cancellationToken)`** and **`HasSseRetryDirective(cancellationToken)`** on a `Stream` (an `SseStream` included), take the token right after the required arguments, so a test passes it positionally: `Assert.That(response).EndsCleanlyOnCancellation(ct)` instead of `EndsCleanlyOnCancellation(cancellationToken: ct)`. Each one is the full form with the arguments it leaves out at their defaults (`strictContentType` on, `strictOrdering` off, any `retry:` value): it returns the full form's assertion class and gives the same failure text. They are extension methods in `TUnit.Assertions.Extensions.SseStreamAndHttpAssertions` with a lower overload resolution priority than the full forms, so every call that compiled against 0.9.0 binds as before (see BREAKING for method groups). The `HttpResponseMessage` forms apply to an exactly typed `HttpResponseMessage` (they take `IAssertionSource<HttpResponseMessage>`, because a generic form would have the parameters of a `Stream` form in the same class); for a type derived from it, use the full forms. The priority needs C# 13 or later at the call site (see BREAKING for a project that sets a lower `LangVersion`).
+- **`WithAnyId()`** on the `HasSseEvent` chains (`string`, `Stream`, `HttpResponseMessage`) counts the events that carry an `id:`, whatever its value, in place of `WithId(id => id is not null)`. The expectation says `with an id`, and a failure says `but observed 2 event(s) of type "tick", none with an id`. An `id:` with an empty value counts, as it does for `HasSseEventIds()`. It replaces an earlier `WithId`, and a later `WithId` replaces it.
+
+### Changed
+
+- **`TUnit.Assertions`** and **`TUnit.Core`** minimum versions raised from 1.85.0 to 1.90.6, the TUnit version the package is built and tested against.
+- **README:** cookbook pattern 8 tests a producer without HTTP: the `IAsyncEnumerable<SseItem<T>>` that an endpoint passes to `TypedResults.ServerSentEvents` is written with the runtime's `SseFormatter` into a buffer, with the data serialized as the endpoint does (JSON with the web defaults, camelCase), and the text is asserted with the `string` receiver. Pattern 2 says to give the JSON context the endpoint's options, the failure diagnostics show the text for several rejecting narrowers, the entry-point tables list the shorter forms and `WithAnyId()`, and the samples pass the token positionally.
+
+### Fixed
+
+- **`HasSseEvent`** with more than one narrower, on every receiver: when no event matched and different narrowers rejected the events of the type, the failure named only the first of those narrowers and counted only the events it rejected, so it was false. For two events of type `tick`, one without an id and one without the required `retry:` value, `WithId(id => id is not null).WithRetryMillis(r => r == 5)` said `observed 1 event(s) of type "tick", none whose id satisfied the predicate:` with `id: <absent>`. The failure now counts every event of the type and names each narrower with the number of events it rejected and its usual detail lines: `observed 2 event(s) of type "tick", none that passed every narrower:`, then `1 whose id did not satisfy the predicate:` with `id: <absent>` and `1 whose RetryMillis did not satisfy the predicate:` with `retry: <absent>`. An event counts for the first narrower it failed (data, then id, then retry). When one narrower rejected every event, the text is unchanged, and so are the `SseFailureMessage` factories.
+
 ## [0.9.0] - 2026-11-15: content-type assertion, .NET 11, one-line failure texts
 
 ### Added
@@ -194,7 +215,8 @@ The 0.0.1 scope is intentionally narrow. The release exists to establish the rep
 
 Both namespaces ship in their respective shipped assemblies; both NuGet packages are independently versioned but evolve in lockstep at the v0.x stage.
 
-[unreleased]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.9.0...HEAD
+[unreleased]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.6.0...v0.7.0

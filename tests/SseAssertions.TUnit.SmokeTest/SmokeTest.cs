@@ -60,6 +60,32 @@ internal sealed class SmokeTest
         await Assert.That(sse).HasSseEventIds(cancellationToken).Sequential(startingAt: 3);
     }
 
+    /// <summary>Pins the 0.10.0 surface for an external consumer: the token passed positionally to the shorter forms,
+    /// which are written by hand into the generated extension class with a lower overload resolution priority, and
+    /// <c>WithAnyId()</c>. This proves a consumer of the packed package binds them, also ahead of time.</summary>
+    [Test]
+    public async Task ConsumesPositionalTokenFormsAndWithAnyId(CancellationToken cancellationToken)
+    {
+        const string Body = "retry: 3000\n\nid: 1\nevent: tick\ndata: a\n\nevent: done\ndata: b\n\n";
+        using var handler = new FixedSseHandler(Body);
+        using var client = new HttpClient(handler, disposeHandler: false) { BaseAddress = new UriBuilder(Uri.UriSchemeHttp, "localhost").Uri };
+        var events = new Uri("/events", UriKind.Relative);
+
+        using var ordered = await client.GetAsync(events, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        await Assert.That(ordered).HasSseEventsInOrder(["tick", "done"], cancellationToken);
+        using var retry = await client.GetAsync(events, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        await Assert.That(retry).HasSseRetryDirective(3000, cancellationToken);
+        using var ended = await client.GetAsync(events, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        await Assert.That(ended).EndsCleanlyOnCancellation(cancellationToken);
+
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(Body));
+        await Assert.That(stream).HasSseRetryDirective(cancellationToken);
+
+        await using var sse = await SseStream.OpenAsync(client, events, cancellationToken);
+        await Assert.That(sse).HasSseEventsInOrder(["tick"], cancellationToken);
+        await Assert.That(sse).HasSseEvent("done", cancellationToken).WithAnyId().Exactly(0).Until("done");
+    }
+
     /// <summary>Answers every request with the same Server-Sent Events body.</summary>
     private sealed class FixedSseHandler(string body) : HttpMessageHandler
     {

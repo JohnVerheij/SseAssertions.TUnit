@@ -53,7 +53,7 @@ mental model doesn't match the wire format.
   produces `IReadOnlyList<SseEvent>` records.
 - A single TUnit `HasSseEvent("tick")` chain on the `string`, `Stream`, and
   `HttpResponseMessage` receivers with the `WithData(predicate)` /
-  `WithDataParsedAs<T>(parse, predicate)` / `WithId(id)` /
+  `WithDataParsedAs<T>(parse, predicate)` / `WithId(id)` / `WithAnyId()` /
   `WithRetryMillis(predicate)` narrowers and `AtLeast(n)` / `AtMost(n)` /
   `Exactly(n)` terminators.
 - On the `Stream` and `HttpResponseMessage` receivers the same chain adds
@@ -131,7 +131,7 @@ public async Task NotificationEndpoint_PublishesTickEveryTwoSeconds(Cancellation
 {
     using var response = await _client.GetAsync("/notifications/ticks?take=3", ct);
 
-    await Assert.That(response).HasSseEvent("tick", cancellationToken: ct).AtLeast(3);
+    await Assert.That(response).HasSseEvent("tick", ct).AtLeast(3);
 }
 ```
 
@@ -147,7 +147,7 @@ public async Task Cycle_PublishesPredictionThenCompletion(CancellationToken ct)
     await _client.PostAsync("/cycles/start", content: null, ct);
 
     // Each assertion reads only until it is decided, and the next one continues from there.
-    await Assert.That(sse).HasSseEvent("prediction", ct).WithId(id => id is not null);
+    await Assert.That(sse).HasSseEvent("prediction", ct).WithAnyId();
     await Assert.That(sse).HasSseEvent("cycleCompleted", ct);
 }
 ```
@@ -161,7 +161,7 @@ public async Task OrderUpdates_StreamHasShippedEventForExpectedOrder(Cancellatio
     using var response = await _client.GetAsync("/orders/42/updates?take=5", ct);
 
     await Assert.That(response)
-        .HasSseEvent("order-update", cancellationToken: ct)
+        .HasSseEvent("order-update", ct)
         .WithData(json => json.Contains("\"orderId\":42", StringComparison.Ordinal)
             && json.Contains("\"status\":\"shipped\"", StringComparison.Ordinal))
         .AtLeast(1);
@@ -221,10 +221,10 @@ rule described here.
 
 | Receiver | Entry point | Returns | Chain methods |
 |---|---|---|---|
-| `string` | `.HasSseEvent(eventName)` | `SseHasEventAssertion` (chain) | `WithData(Func<string, bool>)`, `WithDataParsedAs<T>(Func<string, T>, Func<T, bool>)`, `WithId(string)`, `WithId(Func<string?, bool>)`, `WithRetryMillis(Func<int?, bool>)`, `Until(string)`, `AtLeast(int)`, `AtMost(int)`, `Exactly(int)` |
+| `string` | `.HasSseEvent(eventName)` | `SseHasEventAssertion` (chain) | `WithData(Func<string, bool>)`, `WithDataParsedAs<T>(Func<string, T>, Func<T, bool>)`, `WithId(string)`, `WithId(Func<string?, bool>)`, `WithAnyId()`, `WithRetryMillis(Func<int?, bool>)`, `Until(string)`, `AtLeast(int)`, `AtMost(int)`, `Exactly(int)` |
 | `string` | `.IsServerSentEventsStream()` | flat - `AssertionResult` | - |
-| `Stream` (incl. `SseStream`) | `.HasSseEvent(eventName, cancellationToken)` | `SseStreamHasEventAssertion` (chain) | `WithData`, `WithDataParsedAs<T>`, `WithId` (both), `WithRetryMillis`, `Until`, `AtLeast(int)`, `AtMost(int)`, `Exactly(int)` |
-| `HttpResponseMessage` | `.HasSseEvent(eventName, cancellationToken)` or `.HasSseEvent(eventName, strictContentType, cancellationToken)` | `SseResponseHasEventAssertion` (chain) | `WithData`, `WithDataParsedAs<T>`, `WithId` (both), `WithRetryMillis`, `Until`, `AtLeast(int)`, `AtMost(int)`, `Exactly(int)` |
+| `Stream` (incl. `SseStream`) | `.HasSseEvent(eventName, cancellationToken)` | `SseStreamHasEventAssertion` (chain) | `WithData`, `WithDataParsedAs<T>`, `WithId` (both), `WithAnyId()`, `WithRetryMillis`, `Until`, `AtLeast(int)`, `AtMost(int)`, `Exactly(int)` |
+| `HttpResponseMessage` | `.HasSseEvent(eventName, cancellationToken)` or `.HasSseEvent(eventName, strictContentType, cancellationToken)` | `SseResponseHasEventAssertion` (chain) | `WithData`, `WithDataParsedAs<T>`, `WithId` (both), `WithAnyId()`, `WithRetryMillis`, `Until`, `AtLeast(int)`, `AtMost(int)`, `Exactly(int)` |
 | `string` | `.HasSseEventIds()` | `SseEventIdsAssertion` (chain) | `StrictlyIncreasing()`, `Sequential()`, `Sequential(long startingAt)`, `Until(string)` |
 | `Stream` (incl. `SseStream`) | `.HasSseEventIds(cancellationToken)` | `SseStreamEventIdsAssertion` (chain) | `StrictlyIncreasing()`, `Sequential()`, `Sequential(long startingAt)`, `Until(string)` |
 | `HttpResponseMessage` | `.HasSseEventIds(cancellationToken)` or `.HasSseEventIds(strictContentType, cancellationToken)` | `SseResponseEventIdsAssertion` (chain) | `StrictlyIncreasing()`, `Sequential()`, `Sequential(long startingAt)`, `Until(string)` |
@@ -232,21 +232,32 @@ rule described here.
 | `SseStream` | `.HasSseContentType(strict)` | flat - `AssertionResult` | - |
 | `string` | `.HasFirstSseEvent(eventName)` | flat - `AssertionResult` | - |
 | `Stream` | `.HasFirstSseEvent(eventName, cancellationToken)` | flat - `Task<AssertionResult>` | - |
-| `HttpResponseMessage` | `.HasFirstSseEvent(eventName, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `HttpResponseMessage` | `.HasFirstSseEvent(eventName, cancellationToken)` or `.HasFirstSseEvent(eventName, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `string` | `.HasSseEventsInOrder(eventNames)` | `SseEventsInOrderAssertion` (chain) | `WithStrictOrdering()` |
-| `Stream` | `.HasSseEventsInOrder(eventNames, strictOrdering, cancellationToken)` | flat - `Task<AssertionResult>` | - |
-| `HttpResponseMessage` | `.HasSseEventsInOrder(eventNames, strictOrdering, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `Stream` | `.HasSseEventsInOrder(eventNames, cancellationToken)` or `.HasSseEventsInOrder(eventNames, strictOrdering, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `HttpResponseMessage` | `.HasSseEventsInOrder(eventNames, cancellationToken)`, `.HasSseEventsInOrder(eventNames, strictOrdering, cancellationToken)` or `.HasSseEventsInOrder(eventNames, strictOrdering, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `string` | `.HasSseRetryDirective(millis)` | flat - `AssertionResult` | - |
-| `Stream` | `.HasSseRetryDirective(millis, cancellationToken)` | flat - `Task<AssertionResult>` | - |
-| `HttpResponseMessage` | `.HasSseRetryDirective(millis, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `Stream` | `.HasSseRetryDirective(cancellationToken)` or `.HasSseRetryDirective(millis, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `HttpResponseMessage` | `.HasSseRetryDirective(cancellationToken)`, `.HasSseRetryDirective(millis, cancellationToken)` or `.HasSseRetryDirective(millis, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `string` | `.HasSseRetryDirectiveFirst()` | flat - `AssertionResult` | - |
 | `Stream` | `.HasSseRetryDirectiveFirst(cancellationToken)` | flat - `Task<AssertionResult>` | - |
-| `HttpResponseMessage` | `.HasSseRetryDirectiveFirst(strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `HttpResponseMessage` | `.HasSseRetryDirectiveFirst(cancellationToken)` or `.HasSseRetryDirectiveFirst(strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `string` | `.HasSseRetryDirectiveFirst(millis)` | flat - `AssertionResult` | - |
 | `Stream` | `.HasSseRetryDirectiveFirst(millis, cancellationToken)` | flat - `Task<AssertionResult>` | - |
-| `HttpResponseMessage` | `.HasSseRetryDirectiveFirst(millis, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `HttpResponseMessage` | `.HasSseRetryDirectiveFirst(millis, cancellationToken)` or `.HasSseRetryDirectiveFirst(millis, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `Stream` | `.EndsCleanlyOnCancellation(cancellationToken)` | flat - `Task<AssertionResult>` | - |
-| `HttpResponseMessage` | `.EndsCleanlyOnCancellation(strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `HttpResponseMessage` | `.EndsCleanlyOnCancellation(cancellationToken)` or `.EndsCleanlyOnCancellation(strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+
+The token can always be passed positionally. Where optional arguments come
+before it, a shorter form leaves them out and takes the token right after the
+required ones: `Assert.That(response).EndsCleanlyOnCancellation(ct)`. A form that
+leaves out `strictContentType` keeps the `Content-Type` check on, one that leaves
+out `strictOrdering` allows other events between the named ones, and one that
+leaves out `millis` accepts any `retry:` value. The full forms keep their
+defaults, so `cancellationToken: ct` and every other call that named or skipped
+an argument before binds as it did. The shorter `HttpResponseMessage` forms apply
+to an exactly typed `HttpResponseMessage`; for a type derived from it, use the
+full forms.
 
 The same `HasSseEvent(eventName)` chain is available on all three receivers. On
 the `string` receiver the body is already in memory; on the `Stream` and
@@ -282,6 +293,14 @@ parameters such as `charset`) can fail.
 await Assert.That(sse).HasSseEventIds(ct).Sequential(startingAt: 1).Until("cycleCompleted");
 ```
 
+To require an `id:` on the events of one type only, whatever its value, narrow
+the `HasSseEvent` chain with `WithAnyId()`; an `id:` with an empty value counts,
+as it does for `HasSseEventIds()`:
+
+```csharp
+await Assert.That(sse).HasSseEvent("order-update", ct).WithAnyId().AtLeast(1);
+```
+
 ## Failure diagnostics
 
 Every failure has two lines in TUnit's usual shape: `Expected ...` states what
@@ -309,7 +328,7 @@ but observed 3 event(s) of type "tick"
 ```
 
 **Data-predicate did not match** (chain found events of the right type but the
-data predicate rejected all of them; `WithId`, `WithRetryMillis` and
+data predicate rejected all of them; `WithId`, `WithAnyId`, `WithRetryMillis` and
 `WithDataParsedAs` give the same two lines with their own wording):
 
 ```text
@@ -318,6 +337,18 @@ but observed 3 event(s) of type "tick", none whose Data satisfied the predicate:
     data: "1"
     data: "2"
     data: "3"
+```
+
+**Several narrowers rejected events** (each event counts for the first narrower it
+failed; the `but` line counts every event of the type, then each narrower with the
+events it rejected and its usual detail lines):
+
+```text
+Expected to find at least 1 event(s) of type "tick" with an id whose RetryMillis satisfies the predicate
+but observed 2 event(s) of type "tick", none that passed every narrower:
+  1 without an id
+  1 whose RetryMillis did not satisfy the predicate:
+    retry: <absent>
 ```
 
 **Content-Type mismatch** (`HttpResponseMessage` with `strictContentType: true`,
@@ -372,7 +403,7 @@ public async Task NotificationEndpoint_PublishesAtLeastThreeTicks(CancellationTo
 {
     using var response = await _client.GetAsync("/notifications/ticks?take=3", ct);
 
-    await Assert.That(response).HasSseEvent("tick", cancellationToken: ct).AtLeast(3);
+    await Assert.That(response).HasSseEvent("tick", ct).AtLeast(3);
 }
 ```
 
@@ -404,7 +435,9 @@ public async Task OrderUpdates_StreamHasShippedEventForExpectedOrder(Cancellatio
 ```
 
 `MyJsonContext` is a consumer-defined `[JsonSerializable(typeof(OrderEvent))]`
-context; deserialization stays AOT-clean.
+context; deserialization stays AOT-clean. Give it the options the endpoint writes
+with: an ASP.NET Core endpoint writes camelCase property names by default, which
+`[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]` on the context matches.
 
 ### Pattern 3: Waiting for an event without polling
 
@@ -573,6 +606,86 @@ The block is not compiled with the other samples: this package has no
 `Microsoft.AspNetCore.*` dependency, and the test project that hosts the endpoint
 needs `Microsoft.AspNetCore.Mvc.Testing`.
 
+### Pattern 8: Testing a producer without HTTP
+
+The `IAsyncEnumerable<SseItem<T>>` that an endpoint passes to
+`TypedResults.ServerSentEvents` can be tested without a server. `SseFormatter`
+(`System.Net.ServerSentEvents`, part of the .NET runtime) writes it in the SSE
+wire format, as ASP.NET Core does, so write it into a buffer and assert on the
+text with the `string` receiver.
+
+Write each item's data the way the endpoint does. ASP.NET Core's
+`TypedResults.ServerSentEvents` writes the data of an `SseItem<string>` sequence
+as it is. For any other item type it writes nothing when the data is null, the
+bytes of a `byte[]` as they are, and anything else (a `string` too) as JSON with
+the app's `JsonOptions` (`Microsoft.AspNetCore.Http.Json.JsonOptions`), whose
+defaults are the web defaults: camelCase property names. So serialize with the
+same options, here a source-generated context with the web defaults:
+
+```csharp
+using System.Buffers;
+using System.Net.ServerSentEvents;
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+// The options the endpoint serializes with: ASP.NET Core's defaults are the web defaults (camelCase).
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(OrderEvent))]
+public partial class OrderJsonContext : JsonSerializerContext;
+
+[Test]
+public async Task OrderUpdates_StartWithRetryThenCarryIds(CancellationToken ct)
+{
+    using var buffer = new MemoryStream();
+    await SseFormatter.WriteAsync(OrderUpdates(42, ct), buffer, WriteJson, ct);
+    var body = Encoding.UTF8.GetString(buffer.ToArray());
+
+    await Assert.That(body).HasSseRetryDirectiveFirst(5000);
+    await Assert.That(body).HasSseEventsInOrder(["retry", "order-update", "order-update"]).WithStrictOrdering();
+    await Assert.That(body).HasSseEvent("order-update").WithAnyId().Exactly(2);
+    await Assert.That(body).HasSseEvent("order-update")
+        .WithData(static json => json.Contains("\"orderId\":42", StringComparison.Ordinal)).Exactly(2);
+    await Assert.That(body).HasSseEvent("order-update").WithId("2")
+        .WithDataParsedAs(
+            static json => JsonSerializer.Deserialize(json, OrderJsonContext.Default.OrderEvent),
+            static order => order is { Status: "shipped" });
+}
+
+// Writes an item's data as the endpoint does: JSON through the source-generated context; a control item has none.
+private static void WriteJson(SseItem<OrderEvent?> item, IBufferWriter<byte> writer)
+{
+    if (item.Data is null)
+    {
+        return;
+    }
+
+    using var json = new Utf8JsonWriter(writer);
+    JsonSerializer.Serialize(json, item.Data, OrderJsonContext.Default.OrderEvent);
+}
+
+// The producer under test: a reconnection control item, then the updates, each with an event id.
+private static async IAsyncEnumerable<SseItem<OrderEvent?>> OrderUpdates(
+    int orderId, [EnumeratorCancellation] CancellationToken ct)
+{
+    yield return new SseItem<OrderEvent?>(null, "retry") { ReconnectionInterval = TimeSpan.FromSeconds(5) };
+    await Task.Yield();
+    ct.ThrowIfCancellationRequested();
+    yield return new SseItem<OrderEvent?>(new OrderEvent(orderId, "packed"), "order-update") { EventId = "1" };
+    yield return new SseItem<OrderEvent?>(new OrderEvent(orderId, "shipped"), "order-update") { EventId = "2" };
+}
+```
+
+- `WriteAsync` returns when the sequence ends. A producer that reads a channel
+  ends once the channel is completed, so complete it before the call.
+- The `retry` control item has no `id:`, so `HasSseEventIds()`, which requires an
+  id on every event, fails on this body. Check the ids per event type instead, with
+  `WithAnyId()` and `WithId(...)` as above.
+- The buffer holds what a client receives. A test that steps through the items one
+  at a time, for example between moves of a fake clock, enumerates the sequence
+  itself.
+
 ## Out of scope
 
 Read this before opening a feature request.
@@ -584,7 +697,8 @@ Read this before opening a feature request.
   direct `JsonAssertions` reference. Compose via `WithData` and a
   consumer-provided deserialize delegate at the call site.
 - **Server-side SSE production helpers.** This is an assertion library, not a
-  producer.
+  producer. To test what a producer writes, see
+  [Pattern 8](#pattern-8-testing-a-producer-without-http).
 - **Reconnection / last-event-id replay logic.** Consumer responsibility.
 - **`xUnit` / `NUnit` / `MSTest` adapters.** TUnit only.
 
@@ -596,6 +710,7 @@ Read this before opening a feature request.
 - **Caller-supplied deserialization, not `JsonTypeInfo<T>`.** `WithData` takes a `Func<string, bool>` and `WithDataParsedAs<T>` takes a `Func<string, T>` parse delegate, so any deserialization strategy stays at your call site. Neither forces a `System.Text.Json` dependency or an adapter; per the family's cross-package rule the package takes no `JsonAssertions` reference. Supply a source-generated `JsonTypeInfo<T>` inside the delegate to keep parsing AOT-compatible.
 - **Incremental reads that stop when decided.** The `Stream` / `HttpResponseMessage` receivers read through `SseEventReader`, which parses events as bytes arrive, so an assertion stops at the event that decides it instead of waiting for the end of the body or the token. Lines are split at the byte level (in UTF-8, `\r` and `\n` never occur inside another character), so the bytes after the last event read stay unread: on an `SseStream`, the next assertion continues exactly there. When the token ends the read, the events that arrived are evaluated, and an unmet expectation reports the cancellation cut. Bodies are decoded as UTF-8, as the SSE specification requires; a `Content-Type` charset is ignored.
 - **`SseStream` is the body stream.** The connect step returns a `Stream`, positioned after the first frame, so every existing streaming assertion applies to it unchanged. A separate receiver type would have duplicated every chain, and asserting on the response after a read would have lost the bytes already consumed.
+- **The token without its name.** Where optional arguments precede the token, a shorter form takes it right after the required ones, so a test writes `HasSseEventsInOrder(["a", "b"], ct)` instead of naming it. The shorter forms are written by hand into the class TUnit generates the extensions into (`TUnit.Assertions.Extensions.SseStreamAndHttpAssertions`), take the token without a default, and return the assertion of the full form with the left-out arguments at their defaults. Their overload resolution priority is below that of the full forms, so a call that a full form accepts (`default` in an optional position, a named token) still binds the full form. The `HttpResponseMessage` forms take `IAssertionSource<HttpResponseMessage>`, so they apply to an exactly typed `HttpResponseMessage`: as generic methods they would have the same parameters as the `Stream` forms in the same class. A method group whose delegate type the compiler infers (`var f = Assert.That(response).EndsCleanlyOnCancellation;`) needs the delegate type where the group holds a shorter form. A project that sets `LangVersion` below 13 ignores the priority; there, a call that names the token or passes `default` for an optional argument is ambiguous (CS0121), and a call whose trailing arguments are all `default` can bind a shorter form, which turns the `Content-Type` check on.
 - **The token is required where it is the only bound.** `SseStream.OpenAsync` and `SseEventReader.ReadAsync` take a `CancellationToken` without a default: nothing else ends a wait for a frame that never comes.
 
 ## Stability intent (pre-1.0)

@@ -717,7 +717,7 @@ internal sealed class FailureMessageTests
     private static int Count(string text, string value) => text.Split(value).Length - 1;
 
     /// <summary>A stream whose reads throw the given exception.</summary>
-    private sealed class FaultingStream(Exception exception) : Stream
+    internal sealed class FaultingStream(Exception exception) : Stream
     {
         public override bool CanRead => true;
 

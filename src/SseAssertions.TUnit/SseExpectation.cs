@@ -56,6 +56,10 @@ internal static class SseExpectation
         {
             sb.Append(" with id \"").Append(SseText.EscapeLineBreaks(matcher.ExpectedId!)).Append('"');
         }
+        else if (matcher.RequiresAnyId)
+        {
+            sb.Append(" with an id");
+        }
         else if (matcher.IdPredicate is not null)
         {
             sb.Append(" whose id satisfies the predicate");

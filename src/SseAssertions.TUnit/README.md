@@ -17,7 +17,7 @@ TUnit-native Server-Sent Events (SSE) assertions for .NET. Fluent entry points o
 
 | Entry point | Receiver | Shape |
 |---|---|---|
-| `HasSseEvent(eventName)` | `string` | Chain with `WithData(predicate)`, `WithDataParsedAs<T>(parse, predicate)`, `WithId(id)`, `WithId(predicate)`, `WithRetryMillis(predicate)`, `Until(eventName)`, `AtLeast(n)`, `AtMost(n)`, `Exactly(n)` (`WithId(predicate)` and `Until` v0.8.0+) |
+| `HasSseEvent(eventName)` | `string` | Chain with `WithData(predicate)`, `WithDataParsedAs<T>(parse, predicate)`, `WithId(id)`, `WithId(predicate)`, `WithAnyId()`, `WithRetryMillis(predicate)`, `Until(eventName)`, `AtLeast(n)`, `AtMost(n)`, `Exactly(n)` (`WithId(predicate)` and `Until` v0.8.0+, `WithAnyId()` v0.10.0+) |
 | `HasSseEvent(eventName, cancellationToken)` | `Stream`, including `SseStream` | Same chain; the read stops as soon as the outcome is decided (v0.8.0+), the token is the upper bound |
 | `HasSseEvent(eventName, cancellationToken)` / `HasSseEvent(eventName, strictContentType, cancellationToken)` | `HttpResponseMessage` | Same chain; default-on `Content-Type: text/event-stream` validation (v0.7.0+); positional token (v0.8.0+) |
 | `HasSseEventIds()` / `HasSseEventIds(cancellationToken)` | `string` / `Stream` / `HttpResponseMessage` | Every event carries an `id:`; chain with `StrictlyIncreasing()`, `Sequential()`, `Sequential(startingAt)`, `Until(eventName)`. The failure lists the ids seen. (v0.8.0+) |
@@ -25,17 +25,17 @@ TUnit-native Server-Sent Events (SSE) assertions for .NET. Fluent entry points o
 | `HasSseContentType(strict)` | `HttpResponseMessage`, `SseStream` | Header-only discriminator (no body read; an `SseStream` keeps its position). `strict: false` (default) matches `text/event-stream` with any parameters; `strict: true` requires the bare media type with no parameters. `SseStream.OpenAsync` already throws on another media type, so on a stream only `strict: true` can fail. |
 | `HasFirstSseEvent(eventName)` | `string` | Asserts the first parsed frame's `event:` name. Unlabeled frames match `HasFirstSseEvent("message")` per the WHATWG default. |
 | `HasFirstSseEvent(eventName, cancellationToken)` | `Stream` | Async; reads the first event only (v0.8.0+; earlier versions read to the end). |
-| `HasFirstSseEvent(eventName, strictContentType, cancellationToken)` | `HttpResponseMessage` | Async; validates `Content-Type` (default-on) then asserts first frame. |
+| `HasFirstSseEvent(eventName, cancellationToken)` / `HasFirstSseEvent(eventName, strictContentType, cancellationToken)` | `HttpResponseMessage` | Async; validates `Content-Type` (on unless `strictContentType: false`) then asserts first frame. Positional token v0.10.0+. |
 | `HasSseEventsInOrder(eventNames)` | `string` | Chain with `.WithStrictOrdering()`. Default permits gaps between named events; strict mode requires contiguous appearance. |
-| `HasSseEventsInOrder(eventNames, strictOrdering, cancellationToken)` | `Stream` | Async flat form; the read stops once the sequence is complete (v0.8.0+). `strictOrdering: true` requires contiguous. |
-| `HasSseEventsInOrder(eventNames, strictOrdering, strictContentType, cancellationToken)` | `HttpResponseMessage` | Async flat form with `Content-Type` validation (default-on). |
+| `HasSseEventsInOrder(eventNames, cancellationToken)` / `HasSseEventsInOrder(eventNames, strictOrdering, cancellationToken)` | `Stream` | Async flat form; the read stops once the sequence is complete (v0.8.0+). `strictOrdering: true` requires contiguous. Positional token v0.10.0+. |
+| `HasSseEventsInOrder(eventNames, cancellationToken)` / `HasSseEventsInOrder(eventNames, strictOrdering, cancellationToken)` / `HasSseEventsInOrder(eventNames, strictOrdering, strictContentType, cancellationToken)` | `HttpResponseMessage` | Async flat form with `Content-Type` validation (on unless `strictContentType: false`). Positional token v0.10.0+. |
 | `HasSseRetryDirective(millis)` | `string` | Asserts a `retry:` directive is present, in any frame (also one without `data:`). `millis: null` accepts any value; `millis: <n>` requires exact match. |
-| `HasSseRetryDirective(millis, cancellationToken)` | `Stream` | Async; same shape. |
-| `HasSseRetryDirective(millis, strictContentType, cancellationToken)` | `HttpResponseMessage` | Async; validates `Content-Type` (default-on) then inspects retry directives. |
-| `HasSseRetryDirectiveFirst()` | `string` / `Stream` / `HttpResponseMessage` | Asserts a `retry:` directive precedes the first non-empty `data:` field, checked at the wire-field level. An empty `data:` line carries no payload and does not count, so the standard ASP.NET Core control frame (`event: retry` + empty `data:` + `retry: <ms>`) passes. `Stream` / `HttpResponseMessage` forms take `cancellationToken`; `HttpResponseMessage` takes `strictContentType` (default-on). Matches the `retry:` directive field, not an `event: retry` named event: a stream emitting `event: retry` + `data:` with no `retry:` field fails. (v0.3.0+; empty-`data:` handling v0.4.1+) |
-| `EndsCleanlyOnCancellation(cancellationToken)` | `Stream` / `HttpResponseMessage` | Asserts a canceled read tears down via cooperative cancellation rather than a transport exception (`IOException` / `HttpRequestException`). `HttpResponseMessage` form takes `strictContentType` (default-on) and reads the body via `ReadAsStreamAsync`. (`Stream` v0.3.0+; `HttpResponseMessage` v0.4.0+) |
+| `HasSseRetryDirective(cancellationToken)` / `HasSseRetryDirective(millis, cancellationToken)` | `Stream` | Async; same shape; the form without `millis` accepts any value. Positional token v0.10.0+. |
+| `HasSseRetryDirective(cancellationToken)` / `HasSseRetryDirective(millis, cancellationToken)` / `HasSseRetryDirective(millis, strictContentType, cancellationToken)` | `HttpResponseMessage` | Async; validates `Content-Type` (on unless `strictContentType: false`) then inspects retry directives. Positional token v0.10.0+. |
+| `HasSseRetryDirectiveFirst()` | `string` / `Stream` / `HttpResponseMessage` | Asserts a `retry:` directive precedes the first non-empty `data:` field, checked at the wire-field level. An empty `data:` line carries no payload and does not count, so the standard ASP.NET Core control frame (`event: retry` + empty `data:` + `retry: <ms>`) passes. `Stream` / `HttpResponseMessage` forms take `cancellationToken`; `HttpResponseMessage` also has forms with `strictContentType` (otherwise on). Matches the `retry:` directive field, not an `event: retry` named event: a stream emitting `event: retry` + `data:` with no `retry:` field fails. (v0.3.0+; empty-`data:` handling v0.4.1+) |
+| `EndsCleanlyOnCancellation(cancellationToken)` | `Stream` / `HttpResponseMessage` | Asserts a canceled read tears down via cooperative cancellation rather than a transport exception (`IOException` / `HttpRequestException`). `HttpResponseMessage` also has `EndsCleanlyOnCancellation(strictContentType, cancellationToken)` (otherwise the check is on) and reads the body via `ReadAsStreamAsync`. (`Stream` v0.3.0+; `HttpResponseMessage` v0.4.0+, positional token v0.10.0+) |
 
-The `HasSseEvent(eventName)` chain narrows by data payload (`WithData(Func<string, bool>)`, or `WithDataParsedAs<T>(Func<string, T> parse, Func<T, bool> predicate)` for a caller-supplied reflection-free deserializer), by the per-event `id:` directive (`WithId(string)`), or by the per-event `retry:` directive (`WithRetryMillis(Func<int?, bool>)`), then terminates with `AtLeast / AtMost / Exactly` count assertions. The same chain is available on all three receivers; on `Stream` and `HttpResponseMessage` the body is read event by event inside the assertion and the read stops once the outcome is decided, with the supplied cancellation token as the upper bound. `Until(eventName)` ends the observation window after the first event of that type. Successive assertions on one `SseStream` continue where the previous one stopped.
+The `HasSseEvent(eventName)` chain narrows by data payload (`WithData(Func<string, bool>)`, or `WithDataParsedAs<T>(Func<string, T> parse, Func<T, bool> predicate)` for a caller-supplied reflection-free deserializer), by the per-event `id:` directive (`WithId(string)`, or `WithAnyId()` for any value), or by the per-event `retry:` directive (`WithRetryMillis(Func<int?, bool>)`), then terminates with `AtLeast / AtMost / Exactly` count assertions. The token can always be passed positionally (`HasSseEventsInOrder(["a", "b"], ct)`): where optional arguments precede it, a shorter form leaves them out (`strictContentType` on, `strictOrdering` off, any `retry:` value), and the full forms keep their defaults. The shorter `HttpResponseMessage` forms apply to an exactly typed `HttpResponseMessage`; for a derived type, use the full forms. The same chain is available on all three receivers; on `Stream` and `HttpResponseMessage` the body is read event by event inside the assertion and the read stops once the outcome is decided, with the supplied cancellation token as the upper bound. `Until(eventName)` ends the observation window after the first event of that type. Successive assertions on one `SseStream` continue where the previous one stopped.
 
 ## Install
 
@@ -63,7 +63,7 @@ public async Task NotificationEndpoint_PublishesAtLeastThreeTicks(CancellationTo
 {
     using var response = await _client.GetAsync("/notifications/ticks?take=3", ct);
 
-    await Assert.That(response).HasSseEvent("tick", cancellationToken: ct).AtLeast(3);
+    await Assert.That(response).HasSseEvent("tick", ct).AtLeast(3);
 }
 ```
 
@@ -98,7 +98,7 @@ public async Task Cycle_ReachesBothSubscribers(CancellationToken ct)
 }
 ```
 
-See the [full README](https://sseassertions.dev) for the Wire-format syntax reference, Failure diagnostics catalog, Cookbook (7 patterns, including the two-subscriber pattern and an ASP.NET Core `WebApplicationFactory` endpoint), Design notes, and Out-of-scope caveats.
+See the [full README](https://sseassertions.dev) for the Wire-format syntax reference, Failure diagnostics catalog, Cookbook (8 patterns, including the two-subscriber pattern, an ASP.NET Core `WebApplicationFactory` endpoint, and a producer tested without HTTP through `SseFormatter`), Design notes, and Out-of-scope caveats.
 
 ## Pair with
 

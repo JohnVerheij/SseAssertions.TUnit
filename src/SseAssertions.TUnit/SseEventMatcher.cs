@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
 using SseAssertions;
 
 namespace SseAssertions.TUnit;
@@ -63,6 +65,10 @@ internal sealed class SseEventMatcher : ISseObserver
     /// <summary>Gets or sets the id predicate; frames whose <see cref="SseEvent.Id"/> fails it do not
     /// count.</summary>
     internal Func<string?, bool>? IdPredicate { get; set; }
+
+    /// <summary>Gets or sets whether only frames that carry an <c>id:</c> count, whatever its value
+    /// (<c>WithAnyId()</c>).</summary>
+    internal bool RequiresAnyId { get; set; }
 
     /// <summary>Gets or sets the retry predicate; frames whose <see cref="SseEvent.RetryMillis"/>
     /// fails it do not count.</summary>
@@ -168,7 +174,7 @@ internal sealed class SseEventMatcher : ISseObserver
         return true;
     }
 
-    /// <summary>Applies the exact id filter or the id predicate, whichever is set.</summary>
+    /// <summary>Applies the exact id filter, the any-id filter or the id predicate, whichever is set.</summary>
     /// <param name="id">The frame's id.</param>
     /// <returns><see langword="true"/> when the frame passes.</returns>
     private bool PassesIdNarrower(string? id)
@@ -176,6 +182,11 @@ internal sealed class SseEventMatcher : ISseObserver
         if (HasIdFilter)
         {
             return string.Equals(id, ExpectedId, StringComparison.Ordinal);
+        }
+
+        if (RequiresAnyId)
+        {
+            return id is not null;
         }
 
         return IdPredicate is null || IdPredicate(id);
@@ -200,12 +211,21 @@ internal sealed class SseEventMatcher : ISseObserver
             : SseFailureMessage.EventCountMismatch(_eventName, ExpectedCount, _matchCount, Comparison);
     }
 
-    /// <summary>Describes why no frame matched, by the first narrower that rejected frames of the requested
-    /// type. Called only when no frame matched and at least one narrower rejected a frame, so one of the three
-    /// near-miss lists is not empty.</summary>
+    /// <summary>Describes why no frame matched. Called only when no frame matched and at least one narrower rejected a
+    /// frame, so one of the three near-miss lists is not empty. Each rejected frame is in the list of the first
+    /// narrower that rejected it: when one narrower rejected them all, its own diagnostic describes them; when
+    /// several did, <see cref="DescribeMixedNearMiss"/> names each of them with the frames it rejected.</summary>
     /// <returns>The near-miss diagnostic.</returns>
     private string DescribeNearMiss()
     {
+        var rejectingNarrowers = (_dataNearMisses.Count > 0 ? 1 : 0)
+            + (_idNearMisses.Count > 0 ? 1 : 0)
+            + (_retryNearMisses.Count > 0 ? 1 : 0);
+        if (rejectingNarrowers > 1)
+        {
+            return DescribeMixedNearMiss();
+        }
+
         if (_dataNearMisses.Count > 0)
         {
             return SseFailureMessage.DataPredicateNotMatched(_eventName, _dataNearMisses);
@@ -213,13 +233,92 @@ internal sealed class SseEventMatcher : ISseObserver
 
         if (_idNearMisses.Count > 0)
         {
-            return HasIdFilter
-                ? SseFailureMessage.IdNotMatched(_eventName, ExpectedId!, _idNearMisses)
-                : SseFailureMessage.IdPredicateNotMatched(_eventName, _idNearMisses);
+            return DescribeIdNearMiss();
         }
 
         return SseFailureMessage.RetryMillisPredicateNotMatched(_eventName, _retryNearMisses);
     }
+
+    /// <summary>Describes why no frame passed the id narrower. Called only when at least one frame of the requested
+    /// type was rejected by it.</summary>
+    /// <returns>The near-miss diagnostic of the id narrower that is set.</returns>
+    private string DescribeIdNearMiss()
+    {
+        if (HasIdFilter)
+        {
+            return SseFailureMessage.IdNotMatched(_eventName, ExpectedId!, _idNearMisses);
+        }
+
+        // Under WithAnyId every rejected frame had no id, so a list of "<absent>" lines would add nothing but the
+        // count.
+        return RequiresAnyId
+            ? string.Concat(
+                "observed ",
+                _idNearMisses.Count.ToString(CultureInfo.InvariantCulture),
+                " event(s) of type \"",
+                SseText.EscapeLineBreaks(_eventName),
+                "\", none with an id")
+            : SseFailureMessage.IdPredicateNotMatched(_eventName, _idNearMisses);
+    }
+
+    /// <summary>Describes a window in which several narrowers rejected frames of the requested type: how many events
+    /// of the type were observed, then, per narrower that rejected frames, how many it rejected, with the detail lines
+    /// of its own diagnostic.</summary>
+    /// <returns>The near-miss diagnostic.</returns>
+    private string DescribeMixedNearMiss()
+    {
+        var observed = _dataNearMisses.Count + _idNearMisses.Count + _retryNearMisses.Count;
+        var sb = new StringBuilder("observed ")
+            .Append(observed.ToString(CultureInfo.InvariantCulture))
+            .Append(" event(s) of type \"")
+            .Append(SseText.EscapeLineBreaks(_eventName))
+            .Append("\", none that passed every narrower:");
+        if (_dataNearMisses.Count > 0)
+        {
+            AppendRejectedBy(sb, _dataNearMisses.Count, "whose Data did not satisfy the predicate:");
+            SseText.AppendDataLines(sb, _dataNearMisses);
+        }
+
+        if (_idNearMisses.Count > 0)
+        {
+            AppendIdRejections(sb);
+        }
+
+        if (_retryNearMisses.Count > 0)
+        {
+            AppendRejectedBy(sb, _retryNearMisses.Count, "whose RetryMillis did not satisfy the predicate:");
+            SseText.AppendRetryLines(sb, _retryNearMisses);
+        }
+
+        return sb.ToString();
+    }
+
+    /// <summary>Appends the line for the frames the id narrower rejected, in the wording of the id narrower that is
+    /// set, with their ids (none under <c>WithAnyId</c>, where every rejected frame had no id).</summary>
+    /// <param name="sb">The message being built.</param>
+    private void AppendIdRejections(StringBuilder sb)
+    {
+        if (RequiresAnyId)
+        {
+            AppendRejectedBy(sb, _idNearMisses.Count, "without an id");
+            return;
+        }
+
+        AppendRejectedBy(
+            sb,
+            _idNearMisses.Count,
+            HasIdFilter
+                ? string.Concat("without id \"", SseText.EscapeLineBreaks(ExpectedId!), "\":")
+                : "whose id did not satisfy the predicate:");
+        SseText.AppendIdLines(sb, _idNearMisses);
+    }
+
+    /// <summary>Appends a line naming how many frames one narrower rejected.</summary>
+    /// <param name="sb">The message being built.</param>
+    /// <param name="count">The number of frames the narrower rejected.</param>
+    /// <param name="clause">What those frames lacked, ending in a colon when detail lines follow.</param>
+    private static void AppendRejectedBy(StringBuilder sb, int count, string clause)
+        => sb.Append("\n  ").Append(count.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(clause);
 
     private bool CountSatisfiesComparison(int actual)
         => Comparison switch

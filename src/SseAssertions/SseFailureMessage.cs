@@ -41,10 +41,8 @@ namespace SseAssertions;
 /// </remarks>
 public static class SseFailureMessage
 {
-    private const int DataTruncationLimit = 80;
     private const int BodyTruncationLimit = 256;
     private const int IdListLimit = 20;
-    private const string TruncationSuffix = "…";
 
     /// <summary>Produces the failure message for an SSE body that could not be parsed.</summary>
     /// <param name="body">The body that failed to parse. Embedded in the message, truncated at
@@ -124,16 +122,8 @@ public static class SseFailureMessage
           .Append("\", none whose Data satisfied the predicate");
         if (dataValues.Count > 0)
         {
-            sb.Append(":\n");
-            for (var i = 0; i < dataValues.Count; i++)
-            {
-                if (i > 0)
-                {
-                    sb.Append('\n');
-                }
-
-                sb.Append("    data: \"").Append(RenderData(dataValues[i])).Append('"');
-            }
+            sb.Append(':');
+            SseText.AppendDataLines(sb, dataValues);
         }
 
         return sb.ToString();
@@ -165,22 +155,7 @@ public static class SseFailureMessage
           .Append("\", none with id \"")
           .Append(SseText.EscapeLineBreaks(expectedId))
           .Append('"');
-        if (idValues.Count > 0)
-        {
-            sb.Append(":\n");
-            for (var i = 0; i < idValues.Count; i++)
-            {
-                if (i > 0)
-                {
-                    sb.Append('\n');
-                }
-
-                var value = idValues[i];
-                sb.Append("    id: ");
-                sb.Append(value is null ? "<absent>" : string.Concat("\"", SseText.EscapeLineBreaks(value), "\""));
-            }
-        }
-
+        AppendIdLines(sb, idValues);
         return sb.ToString();
     }
 
@@ -263,7 +238,7 @@ public static class SseFailureMessage
 
         if (ids.Count > shown)
         {
-            sb.Append(", " + TruncationSuffix + " (")
+            sb.Append(", " + SseText.TruncationSuffix + " (")
               .Append((ids.Count - shown).ToString(CultureInfo.InvariantCulture))
               .Append(" more)");
         }
@@ -293,7 +268,7 @@ public static class SseFailureMessage
             ": ",
             SseText.EscapeLineBreaks(inner.Message),
             "\n  data: \"",
-            RenderData(data),
+            SseText.RenderData(data),
             "\"");
     }
 
@@ -319,18 +294,8 @@ public static class SseFailureMessage
           .Append("\", none whose RetryMillis satisfied the predicate");
         if (retryValues.Count > 0)
         {
-            sb.Append(":\n");
-            for (var i = 0; i < retryValues.Count; i++)
-            {
-                if (i > 0)
-                {
-                    sb.Append('\n');
-                }
-
-                sb.Append("    retry: ");
-                var value = retryValues[i];
-                sb.Append(value is null ? "<absent>" : value.Value.ToString(CultureInfo.InvariantCulture));
-            }
+            sb.Append(':');
+            SseText.AppendRetryLines(sb, retryValues);
         }
 
         return sb.ToString();
@@ -395,26 +360,12 @@ public static class SseFailureMessage
             return;
         }
 
-        sb.Append(":\n");
-        for (var i = 0; i < idValues.Count; i++)
-        {
-            if (i > 0)
-            {
-                sb.Append('\n');
-            }
-
-            var value = idValues[i];
-            sb.Append("    id: ");
-            sb.Append(value is null ? "<absent>" : string.Concat("\"", SseText.EscapeLineBreaks(value), "\""));
-        }
+        sb.Append(':');
+        SseText.AppendIdLines(sb, idValues);
     }
 
-    private static string RenderData(string data)
-        => SseText.EscapeLineBreaks(
-            data.Length <= DataTruncationLimit ? data : string.Concat(data.AsSpan(0, DataTruncationLimit), TruncationSuffix));
-
     private static string TruncateBody(string body)
-        => body.Length <= BodyTruncationLimit ? body : string.Concat(body.AsSpan(0, BodyTruncationLimit), TruncationSuffix);
+        => body.Length <= BodyTruncationLimit ? body : string.Concat(body.AsSpan(0, BodyTruncationLimit), SseText.TruncationSuffix);
 
     private static void AppendEventList(StringBuilder sb, IReadOnlyList<SseEvent> events)
     {
@@ -431,7 +382,7 @@ public static class SseFailureMessage
               .Append("] event=")
               .Append(SseText.EscapeLineBreaks(events[i].EventName))
               .Append(" data=\"")
-              .Append(RenderData(events[i].Data))
+              .Append(SseText.RenderData(events[i].Data))
               .Append('"');
         }
     }

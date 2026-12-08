@@ -13,7 +13,9 @@ namespace ReadmeSamples;
 /// <param name="Status">The new status of the order.</param>
 public sealed record OrderEvent(int OrderId, string Status);
 
-/// <summary>The reader's source-generated JSON context for <see cref="OrderEvent"/>.</summary>
+/// <summary>The reader's source-generated JSON context for <see cref="OrderEvent"/>, with the web defaults an
+/// ASP.NET Core endpoint writes with (camelCase property names).</summary>
+[JsonSourceGenerationOptions(System.Text.Json.JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(OrderEvent))]
 public partial class MyJsonContext : JsonSerializerContext;
 

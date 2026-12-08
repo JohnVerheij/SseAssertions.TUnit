@@ -163,7 +163,7 @@
       "sseassertions.tunit": {
         "type": "Project",
         "dependencies": {
-          "SseAssertions": "[0.9.0, )",
+          "SseAssertions": "[0.10.0, )",
           "TUnit.Assertions": "[1.90.6, )",
           "TUnit.Core": "[1.90.6, )"
         }
@@ -343,7 +343,7 @@
       "sseassertions.tunit": {
         "type": "Project",
         "dependencies": {
-          "SseAssertions": "[0.9.0, )",
+          "SseAssertions": "[0.10.0, )",
           "TUnit.Assertions": "[1.90.6, )",
           "TUnit.Core": "[1.90.6, )"
         }

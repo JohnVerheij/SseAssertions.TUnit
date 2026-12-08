@@ -15,7 +15,7 @@ namespace SseAssertions.TUnit;
 /// TUnit source generator from the <c>HasSseEvent(string, CancellationToken)</c> and
 /// <c>HasSseEvent(string, bool, CancellationToken)</c> extensions on
 /// <see cref="HttpResponseMessage"/>; the narrower methods (<c>WithData</c>,
-/// <c>WithDataParsedAs&lt;T&gt;</c>, <c>WithId</c>, <c>WithRetryMillis</c>) constrain which frames
+/// <c>WithDataParsedAs&lt;T&gt;</c>, <c>WithId</c>, <c>WithAnyId</c>, <c>WithRetryMillis</c>) constrain which frames
 /// count and the count terminators (<c>AtLeast</c>, <c>AtMost</c>, <c>Exactly</c>) close the
 /// assertion.
 /// </summary>
@@ -130,15 +130,18 @@ public sealed class SseResponseHasEventAssertion : Assertion<HttpResponseMessage
         _matcher.HasIdFilter = true;
         _matcher.ExpectedId = id;
         _matcher.IdPredicate = null;
+        _matcher.RequiresAnyId = false;
         Context.ExpressionBuilder.Append(CultureInfo.InvariantCulture, $".WithId({"\""}{SseText.EscapeLineBreaks(id)}{"\""})");
         return this;
     }
 
     /// <summary>Narrows the assertion to frames whose <see cref="SseEvent.Id"/> satisfies the supplied
-    /// predicate, for example "carries an id, whatever its value" (<c>id =&gt; id is not null</c>).</summary>
+    /// predicate, for example an id with a prefix
+    /// (<c>id =&gt; id?.StartsWith("order-", StringComparison.Ordinal) == true</c>). For "carries an id,
+    /// whatever its value", use <c>WithAnyId()</c>.</summary>
     /// <param name="predicate">The id predicate (<see langword="null"/> for a frame without an <c>id:</c>
     /// directive); frames for which it returns <see langword="true"/> are counted. Replaces an earlier
-    /// <c>WithId</c>.</param>
+    /// <c>WithId</c> or <c>WithAnyId</c>.</param>
     /// <returns>This assertion for chaining.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="predicate"/> is
     /// <see langword="null"/>.</exception>
@@ -147,7 +150,23 @@ public sealed class SseResponseHasEventAssertion : Assertion<HttpResponseMessage
         ArgumentNullException.ThrowIfNull(predicate);
         _matcher.HasIdFilter = false;
         _matcher.IdPredicate = predicate;
+        _matcher.RequiresAnyId = false;
         Context.ExpressionBuilder.Append(".WithId(...)");
+        return this;
+    }
+
+    /// <summary>Narrows the assertion to frames that carry an <c>id:</c> directive, whatever its value. An
+    /// <c>id:</c> with an empty value counts, as in <c>HasSseEventIds()</c>; a frame without an <c>id:</c> field (or
+    /// with one whose value holds U+0000, which the parser ignores) does not. Same as
+    /// <c>WithId(id =&gt; id is not null)</c>, with an expectation and a failure that say "with an id". Replaces an
+    /// earlier <c>WithId</c>, and a later <c>WithId</c> replaces it.</summary>
+    /// <returns>This assertion for chaining.</returns>
+    public SseResponseHasEventAssertion WithAnyId()
+    {
+        _matcher.HasIdFilter = false;
+        _matcher.IdPredicate = null;
+        _matcher.RequiresAnyId = true;
+        Context.ExpressionBuilder.Append(".WithAnyId()");
         return this;
     }
 
