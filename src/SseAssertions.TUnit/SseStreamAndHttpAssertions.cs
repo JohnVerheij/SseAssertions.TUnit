@@ -26,8 +26,9 @@ namespace SseAssertions.TUnit;
 /// <para>Reads: the body is decoded as UTF-8, as the SSE specification requires. <c>HasFirstSseEvent</c> reads
 /// only the first event and <c>HasSseEventsInOrder</c> stops once the sequence is complete; the retry-directive
 /// assertions read the whole body and look at the <c>retry:</c> fields themselves, because a directive can sit in a
-/// frame without <c>data:</c>, which is no event (on a live stream, use <see cref="SseStream.FirstFrame"/>). On an <see cref="SseStream"/> an assertion continues after the last
-/// event the previous one read.</para>
+/// frame without <c>data:</c>, which is no event). On an <see cref="SseStream"/>, <c>HasFirstSseEvent</c> and
+/// <c>HasSseRetryDirectiveFirst</c> assert on <see cref="SseStream.FirstFrame"/> only and do not read the body; every
+/// other assertion continues after the last event the previous one read.</para>
 /// <para>Cancellation semantics: the supplied <see cref="CancellationToken"/> is the upper bound of the read.
 /// If it fires first, the assertion runs against the events that arrived. On chain pass, the assertion passes;
 /// on chain fail, the failure message renders the cancellation-cut-the-read variant
@@ -167,6 +168,27 @@ public static class SseStreamAndHttpAssertions
         ArgumentNullException.ThrowIfNull(eventName);
 
         return EvaluateFirstEventAsync(stream, eventName, cancellationToken);
+    }
+
+    /// <summary>Asserts the first frame of an open <see cref="SseStream"/> has <c>event:</c> equal to
+    /// <paramref name="eventName"/>. Evaluates <see cref="SseStream.FirstFrame"/> only; the stream is not read and
+    /// <paramref name="cancellationToken"/> only checks for cooperative cancellation. Unlabeled frames match
+    /// <c>HasFirstSseEvent("message")</c> per the WHATWG default-event-name rule.</summary>
+    /// <param name="stream">The open SSE stream.</param>
+    /// <param name="eventName">The event-type name expected on the first frame.</param>
+    /// <param name="cancellationToken">Cooperative cancellation only; the assertion does not wait for more frames.</param>
+    /// <returns>A passing assertion when <see cref="SseStream.FirstFrame"/> matches; otherwise a failing assertion
+    /// describing the first frame's event name.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> or <paramref name="eventName"/> is
+    /// <see langword="null"/>.</exception>
+    [GenerateAssertion(ExpectationMessage = "to have the first event named '{eventName}'")]
+    public static Task<AssertionResult> HasFirstSseEvent(
+        this SseStream stream, string eventName, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        ArgumentNullException.ThrowIfNull(eventName);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(SseFormatAssertions.EvaluateFirstEvent([stream.FirstFrame], eventName));
     }
 
     /// <summary>Asserts the supplied <see cref="Stream"/> contains the named SSE events in order.
@@ -380,6 +402,41 @@ public static class SseStreamAndHttpAssertions
 
         var body = await SseStreamReader.ReadResponseBodyAsync(response, cancellationToken).ConfigureAwait(false);
         return SseFormatAssertions.EvaluateRetryDirectiveFirst(body, millis);
+    }
+
+    /// <summary>Asserts the first frame of an open <see cref="SseStream"/> sends a <c>retry:</c> directive before any
+    /// data-bearing event. Evaluates <see cref="SseStream.FirstFrame"/> only; the stream is not read and
+    /// <paramref name="cancellationToken"/> only checks for cooperative cancellation.</summary>
+    /// <param name="stream">The open SSE stream.</param>
+    /// <param name="cancellationToken">Cooperative cancellation only; the assertion does not wait for more frames.</param>
+    /// <returns>An assertion that passes when the first frame carries a <c>retry:</c> directive.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    [GenerateAssertion(ExpectationMessage = "to send a retry directive before any data")]
+    public static Task<AssertionResult> HasSseRetryDirectiveFirst(
+        this SseStream stream, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(SseFormatAssertions.EvaluateRetryDirectiveFirst(stream.FirstFrame));
+    }
+
+    /// <summary>Asserts the first frame of an open <see cref="SseStream"/> sends a <c>retry:</c> directive before any
+    /// data-bearing event <em>and</em> that directive's value equals <paramref name="millis"/>. Evaluates
+    /// <see cref="SseStream.FirstFrame"/> only; the stream is not read and <paramref name="cancellationToken"/> only
+    /// checks for cooperative cancellation.</summary>
+    /// <param name="stream">The open SSE stream.</param>
+    /// <param name="millis">The required <c>retry:</c> value, in milliseconds, of the leading directive on the first
+    /// frame.</param>
+    /// <param name="cancellationToken">Cooperative cancellation only; the assertion does not wait for more frames.</param>
+    /// <returns>An assertion that passes when the first frame's leading <c>retry:</c> value matches.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    [GenerateAssertion(ExpectationMessage = "to send a retry directive of {millis} ms before any data")]
+    public static Task<AssertionResult> HasSseRetryDirectiveFirst(
+        this SseStream stream, int millis, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(stream);
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(SseFormatAssertions.EvaluateRetryDirectiveFirst(stream.FirstFrame, millis));
     }
 
     /// <summary>Asserts the supplied <see cref="Stream"/> tears down cleanly when its read is

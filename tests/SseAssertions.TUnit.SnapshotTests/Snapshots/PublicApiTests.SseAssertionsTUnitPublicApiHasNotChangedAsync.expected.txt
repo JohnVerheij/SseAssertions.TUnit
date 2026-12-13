@@ -89,6 +89,8 @@ namespace SseAssertions.TUnit
         [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to end cleanly when its read is canceled")]
         public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> EndsCleanlyOnCancellation(this System.Net.Http.HttpResponseMessage response, bool strictContentType = true, System.Threading.CancellationToken cancellationToken = default) { }
         [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to have the first event named \'{eventName}\'")]
+        public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> HasFirstSseEvent(this SseAssertions.SseStream stream, string eventName, System.Threading.CancellationToken cancellationToken = default) { }
+        [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to have the first event named \'{eventName}\'")]
         public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> HasFirstSseEvent(this System.IO.Stream stream, string eventName, System.Threading.CancellationToken cancellationToken = default) { }
         [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to have the first event named \'{eventName}\'")]
         public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> HasFirstSseEvent(this System.Net.Http.HttpResponseMessage response, string eventName, bool strictContentType = true, System.Threading.CancellationToken cancellationToken = default) { }
@@ -105,7 +107,11 @@ namespace SseAssertions.TUnit
         [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to contain a retry directive")]
         public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> HasSseRetryDirective(this System.Net.Http.HttpResponseMessage response, int? millis = default, bool strictContentType = true, System.Threading.CancellationToken cancellationToken = default) { }
         [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to send a retry directive before any data")]
+        public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> HasSseRetryDirectiveFirst(this SseAssertions.SseStream stream, System.Threading.CancellationToken cancellationToken = default) { }
+        [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to send a retry directive before any data")]
         public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> HasSseRetryDirectiveFirst(this System.IO.Stream stream, System.Threading.CancellationToken cancellationToken = default) { }
+        [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to send a retry directive of {millis} ms before any data")]
+        public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> HasSseRetryDirectiveFirst(this SseAssertions.SseStream stream, int millis, System.Threading.CancellationToken cancellationToken = default) { }
         [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to send a retry directive of {millis} ms before any data")]
         public static System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> HasSseRetryDirectiveFirst(this System.IO.Stream stream, int millis, System.Threading.CancellationToken cancellationToken = default) { }
         [TUnit.Assertions.Attributes.GenerateAssertion(ExpectationMessage="to send a retry directive before any data")]
@@ -230,6 +236,7 @@ namespace TUnit.Assertions.Extensions
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification="Generic type parameter is only used for property access, not instantiation")]
         public static TUnit.Assertions.Extensions.HttpResponseMessage_EndsCleanlyOnCancellation_Bool_CancellationToken_Assertion EndsCleanlyOnCancellation<TActual>(this TUnit.Assertions.Core.IAssertionSource<TActual> source, bool strictContentType = true, System.Threading.CancellationToken cancellationToken = default, [System.Runtime.CompilerServices.CallerArgumentExpression("strictContentType")] string? strictContentTypeExpression = null, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null)
             where TActual : System.Net.Http.HttpResponseMessage { }
+        public static TUnit.Assertions.Extensions.SseStream_HasFirstSseEvent_String_CancellationToken_Assertion HasFirstSseEvent(this TUnit.Assertions.Core.IAssertionSource<SseAssertions.SseStream> source, string eventName, System.Threading.CancellationToken cancellationToken = default, [System.Runtime.CompilerServices.CallerArgumentExpression("eventName")] string? eventNameExpression = null, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)]
         public static TUnit.Assertions.Extensions.HttpResponseMessage_HasFirstSseEvent_String_Bool_CancellationToken_Assertion HasFirstSseEvent(this TUnit.Assertions.Core.IAssertionSource<System.Net.Http.HttpResponseMessage> source, string eventName, System.Threading.CancellationToken cancellationToken, [System.Runtime.CompilerServices.CallerArgumentExpression("eventName")] string? eventNameExpression = null, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null) { }
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification="Generic type parameter is only used for property access, not instantiation")]
@@ -268,8 +275,10 @@ namespace TUnit.Assertions.Extensions
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification="Generic type parameter is only used for property access, not instantiation")]
         public static TUnit.Assertions.Extensions.HttpResponseMessage_HasSseRetryDirective_NullableInt_Bool_CancellationToken_Assertion HasSseRetryDirective<TActual>(this TUnit.Assertions.Core.IAssertionSource<TActual> source, int? millis = default, bool strictContentType = true, System.Threading.CancellationToken cancellationToken = default, [System.Runtime.CompilerServices.CallerArgumentExpression("millis")] string? millisExpression = null, [System.Runtime.CompilerServices.CallerArgumentExpression("strictContentType")] string? strictContentTypeExpression = null, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null)
             where TActual : System.Net.Http.HttpResponseMessage { }
+        public static TUnit.Assertions.Extensions.SseStream_HasSseRetryDirectiveFirst_CancellationToken_Assertion HasSseRetryDirectiveFirst(this TUnit.Assertions.Core.IAssertionSource<SseAssertions.SseStream> source, System.Threading.CancellationToken cancellationToken = default, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)]
         public static TUnit.Assertions.Extensions.HttpResponseMessage_HasSseRetryDirectiveFirst_Bool_CancellationToken_Assertion HasSseRetryDirectiveFirst(this TUnit.Assertions.Core.IAssertionSource<System.Net.Http.HttpResponseMessage> source, System.Threading.CancellationToken cancellationToken, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null) { }
+        public static TUnit.Assertions.Extensions.SseStream_HasSseRetryDirectiveFirst_Int_CancellationToken_Assertion HasSseRetryDirectiveFirst(this TUnit.Assertions.Core.IAssertionSource<SseAssertions.SseStream> source, int millis, System.Threading.CancellationToken cancellationToken = default, [System.Runtime.CompilerServices.CallerArgumentExpression("millis")] string? millisExpression = null, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null) { }
         [System.Runtime.CompilerServices.OverloadResolutionPriority(-1)]
         public static TUnit.Assertions.Extensions.HttpResponseMessage_HasSseRetryDirectiveFirst_Int_Bool_CancellationToken_Assertion HasSseRetryDirectiveFirst(this TUnit.Assertions.Core.IAssertionSource<System.Net.Http.HttpResponseMessage> source, int millis, System.Threading.CancellationToken cancellationToken, [System.Runtime.CompilerServices.CallerArgumentExpression("millis")] string? millisExpression = null, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null) { }
         [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2091", Justification="Generic type parameter is only used for property access, not instantiation")]
@@ -295,9 +304,27 @@ namespace TUnit.Assertions.Extensions
         public static SseAssertions.TUnit.SseStreamHasEventAssertion HasSseEvent<TActual>(this TUnit.Assertions.Core.IAssertionSource<TActual> source, string eventName, System.Threading.CancellationToken cancellationToken = default, [System.Runtime.CompilerServices.CallerArgumentExpression("eventName")] string? eventNameExpression = null, [System.Runtime.CompilerServices.CallerArgumentExpression("cancellationToken")] string? cancellationTokenExpression = null)
             where TActual : System.IO.Stream { }
     }
+    public sealed class SseStream_HasFirstSseEvent_String_CancellationToken_Assertion : TUnit.Assertions.Core.Assertion<SseAssertions.SseStream>
+    {
+        public SseStream_HasFirstSseEvent_String_CancellationToken_Assertion(TUnit.Assertions.Core.AssertionContext<SseAssertions.SseStream> context, string eventName, System.Threading.CancellationToken cancellationToken) { }
+        protected override System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> CheckAsync(TUnit.Assertions.Core.EvaluationMetadata<SseAssertions.SseStream> metadata) { }
+        protected override string GetExpectation() { }
+    }
     public sealed class SseStream_HasSseContentType_Bool_Assertion : TUnit.Assertions.Core.Assertion<SseAssertions.SseStream>
     {
         public SseStream_HasSseContentType_Bool_Assertion(TUnit.Assertions.Core.AssertionContext<SseAssertions.SseStream> context, bool strict) { }
+        protected override System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> CheckAsync(TUnit.Assertions.Core.EvaluationMetadata<SseAssertions.SseStream> metadata) { }
+        protected override string GetExpectation() { }
+    }
+    public sealed class SseStream_HasSseRetryDirectiveFirst_CancellationToken_Assertion : TUnit.Assertions.Core.Assertion<SseAssertions.SseStream>
+    {
+        public SseStream_HasSseRetryDirectiveFirst_CancellationToken_Assertion(TUnit.Assertions.Core.AssertionContext<SseAssertions.SseStream> context, System.Threading.CancellationToken cancellationToken) { }
+        protected override System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> CheckAsync(TUnit.Assertions.Core.EvaluationMetadata<SseAssertions.SseStream> metadata) { }
+        protected override string GetExpectation() { }
+    }
+    public sealed class SseStream_HasSseRetryDirectiveFirst_Int_CancellationToken_Assertion : TUnit.Assertions.Core.Assertion<SseAssertions.SseStream>
+    {
+        public SseStream_HasSseRetryDirectiveFirst_Int_CancellationToken_Assertion(TUnit.Assertions.Core.AssertionContext<SseAssertions.SseStream> context, int millis, System.Threading.CancellationToken cancellationToken) { }
         protected override System.Threading.Tasks.Task<TUnit.Assertions.Core.AssertionResult> CheckAsync(TUnit.Assertions.Core.EvaluationMetadata<SseAssertions.SseStream> metadata) { }
         protected override string GetExpectation() { }
     }

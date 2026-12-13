@@ -217,6 +217,30 @@ public static class SseFormatAssertions
         return (firstRetry, firstData);
     }
 
+    /// <summary>Evaluates whether <paramref name="firstFrame"/> of an open <see cref="SseStream"/> carries a leading
+    /// <c>retry:</c> directive, optionally with an exact millisecond value. Uses the stream's first frame only; it does
+    /// not read past <see cref="SseStream.FirstFrame"/>.</summary>
+    /// <param name="firstFrame">The stream's first frame.</param>
+    /// <param name="expectedMillis">The required value, or <see langword="null"/> when any value passes.</param>
+    /// <returns>The assertion result.</returns>
+    internal static AssertionResult EvaluateRetryDirectiveFirst(SseEvent firstFrame, int? expectedMillis = null)
+    {
+        if (firstFrame.RetryMillis is null)
+        {
+            return AssertionResult.Failed("no retry directive was found");
+        }
+
+        if (expectedMillis is int expected && firstFrame.RetryMillis != expected)
+        {
+            return AssertionResult.Failed(string.Concat(
+                "the leading retry directive was \"retry: ",
+                firstFrame.RetryMillis.Value.ToString(CultureInfo.InvariantCulture),
+                "\""));
+        }
+
+        return AssertionResult.Passed;
+    }
+
     internal static AssertionResult EvaluateRetryDirectiveFirst(string body, int? expectedMillis = null)
     {
         // Wire-level check: the first `retry:` field line must precede the first data-bearing line.

@@ -13,7 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > tab and the GitHub Release for each shipped version are unchanged. A CI `family-lint` gate
 > keeps future sections conforming; each is frozen per Rule 7 once shipped.
 
-## [Unreleased]
+## [0.11.0] - 2026-12-14: the first-frame assertions on an SseStream start from FirstFrame
+
+### Changed
+
+- **BREAKING:** **`HasFirstSseEvent` and `HasSseRetryDirectiveFirst` on an `SseStream`** now assert on `SseStream.FirstFrame` only. They no longer read from the stream's current position, so they do not wait on an idle stream for the cancellation token and they do not treat the second frame as the first. Overloads on `string`, `Stream`, and `HttpResponseMessage` are unchanged. A test that opened a stream and used `HasFirstSseEvent` to judge an event after the server's retry control frame should call `HasSseEvent` (or assert `sse.FirstFrame`) instead; use `HasFirstSseEvent` on an `SseStream` when the first frame itself is what you mean.
 
 ## [0.10.0] - 2026-12-08: the token without its name, WithAnyId, a producer-test recipe
 
@@ -215,7 +219,8 @@ The 0.0.1 scope is intentionally narrow. The release exists to establish the rep
 
 Both namespaces ship in their respective shipped assemblies; both NuGet packages are independently versioned but evolve in lockstep at the v0.x stage.
 
-[unreleased]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.10.0...HEAD
+[unreleased]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.7.0...v0.8.0

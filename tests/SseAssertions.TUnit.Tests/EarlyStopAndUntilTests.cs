@@ -252,7 +252,7 @@ internal sealed class EarlyStopAndUntilTests
 
         await Assert.That(sse.FirstFrame.RetryMillis).IsEqualTo(1000);
         await Assert.That(sse).HasSseEvent("a", cancellationToken);
-        await Assert.That(sse).HasFirstSseEvent("b", cancellationToken);
+        await Assert.That(sse).HasSseEvent("b", cancellationToken).Exactly(1).Until("b");
         await Assert.That(sse).HasSseEventsInOrder(["c"], cancellationToken: cancellationToken);
 
         body.Send("event: d\ndata: 4\n\n");
