@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **BREAKING:** **`HasFirstSseEvent` and `HasSseRetryDirectiveFirst` on an `SseStream`** now assert on `SseStream.FirstFrame` only. They no longer read from the stream's current position, so they do not wait on an idle stream for the cancellation token and they do not treat the second frame as the first. Overloads on `string`, `Stream`, and `HttpResponseMessage` are unchanged. A test that opened a stream and used `HasFirstSseEvent` to judge an event after the server's retry control frame should call `HasSseEvent` (or assert `sse.FirstFrame`) instead; use `HasFirstSseEvent` on an `SseStream` when the first frame itself is what you mean.
+- **`TUnit.Assertions`** and **`TUnit.Core`** minimum versions raised from 1.90.6 to 1.92.1.
 
 ## [0.10.0] - 2026-12-08: the token without its name, WithAnyId, a producer-test recipe
 
