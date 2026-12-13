@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > tab and the GitHub Release for each shipped version are unchanged. A CI `family-lint` gate
 > keeps future sections conforming; each is frozen per Rule 7 once shipped.
 
+## [Unreleased]
+
 ## [0.11.0] - 2026-12-14: the first-frame assertions on an SseStream start from FirstFrame
 
 ### Changed
