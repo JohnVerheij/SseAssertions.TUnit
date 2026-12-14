@@ -232,6 +232,7 @@ rule described here.
 | `SseStream` | `.HasSseContentType(strict)` | flat - `AssertionResult` | - |
 | `string` | `.HasFirstSseEvent(eventName)` | flat - `AssertionResult` | - |
 | `Stream` | `.HasFirstSseEvent(eventName, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `SseStream` | `.HasFirstSseEvent(eventName, cancellationToken)` | flat - `Task<AssertionResult>` | Asserts on `FirstFrame` only; does not read the body |
 | `HttpResponseMessage` | `.HasFirstSseEvent(eventName, cancellationToken)` or `.HasFirstSseEvent(eventName, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `string` | `.HasSseEventsInOrder(eventNames)` | `SseEventsInOrderAssertion` (chain) | `WithStrictOrdering()` |
 | `Stream` | `.HasSseEventsInOrder(eventNames, cancellationToken)` or `.HasSseEventsInOrder(eventNames, strictOrdering, cancellationToken)` | flat - `Task<AssertionResult>` | - |
@@ -241,9 +242,11 @@ rule described here.
 | `HttpResponseMessage` | `.HasSseRetryDirective(cancellationToken)`, `.HasSseRetryDirective(millis, cancellationToken)` or `.HasSseRetryDirective(millis, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `string` | `.HasSseRetryDirectiveFirst()` | flat - `AssertionResult` | - |
 | `Stream` | `.HasSseRetryDirectiveFirst(cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `SseStream` | `.HasSseRetryDirectiveFirst(cancellationToken)` | flat - `Task<AssertionResult>` | Asserts on `FirstFrame` only; does not read the body |
 | `HttpResponseMessage` | `.HasSseRetryDirectiveFirst(cancellationToken)` or `.HasSseRetryDirectiveFirst(strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `string` | `.HasSseRetryDirectiveFirst(millis)` | flat - `AssertionResult` | - |
 | `Stream` | `.HasSseRetryDirectiveFirst(millis, cancellationToken)` | flat - `Task<AssertionResult>` | - |
+| `SseStream` | `.HasSseRetryDirectiveFirst(millis, cancellationToken)` | flat - `Task<AssertionResult>` | Asserts on `FirstFrame` only; does not read the body |
 | `HttpResponseMessage` | `.HasSseRetryDirectiveFirst(millis, cancellationToken)` or `.HasSseRetryDirectiveFirst(millis, strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `Stream` | `.EndsCleanlyOnCancellation(cancellationToken)` | flat - `Task<AssertionResult>` | - |
 | `HttpResponseMessage` | `.EndsCleanlyOnCancellation(cancellationToken)` or `.EndsCleanlyOnCancellation(strictContentType, cancellationToken)` | flat - `Task<AssertionResult>` | - |
@@ -272,8 +275,10 @@ runs to the end of the body or until the cancellation token ends it. The
 retry-directive assertions read the whole body and look at the `retry:` fields
 themselves, because a `retry:` can sit in a frame without `data:` (which is no
 event) and can come at any point. When the token ends that read inside a line,
-the line is left out, so `retry: 3` cut from `retry: 3000` is no directive. On a
-live stream, `SseStream.FirstFrame` gives the first frame's `retry:` directly.
+the line is left out, so `retry: 3` cut from `retry: 3000` is no directive. On an
+open `SseStream`, `HasFirstSseEvent` and `HasSseRetryDirectiveFirst` assert on
+`FirstFrame` only (they do not read the body or wait for more frames); other
+assertions continue from the stream's current position.
 The `string` receiver stops at the same point, so a body
 gives the same verdict on every receiver. Bodies are decoded as UTF-8, as the
 SSE specification requires.

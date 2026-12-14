@@ -29,6 +29,8 @@ internal sealed class PositionalTokenRealUseTests : IAsyncDisposable
         _body.Send("event: retry\ndata:\nretry: 5000\n\n");
         _client = StubHandler.Client(() => StubHandler.Sse(_body), out _);
         _sse = await SseStream.OpenAsync(_client, Events, ct);
+        await Assert.That(_sse).HasFirstSseEvent("retry", ct);
+        await Assert.That(_sse).HasSseRetryDirectiveFirst(5000, ct);
 
         using var greeting = StubHandler.Sse(new System.IO.MemoryStream("event: ready\ndata:\n\n"u8.ToArray()));
         await Assert.That(greeting).HasFirstSseEvent("ready", ct);

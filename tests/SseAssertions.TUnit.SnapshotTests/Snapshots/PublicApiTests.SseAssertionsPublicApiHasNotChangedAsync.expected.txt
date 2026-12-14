@@ -1,6 +1,7 @@
 [assembly: System.Reflection.AssemblyMetadata("IsAotCompatible", "True")]
 [assembly: System.Reflection.AssemblyMetadata("IsTrimmable", "True")]
 [assembly: System.Reflection.AssemblyMetadata("RepositoryUrl", "https://github.com/JohnVerheij/SseAssertions.TUnit")]
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("SseAssertions.TUnit")]
 namespace SseAssertions
 {
     public enum SseCountComparison
@@ -63,7 +64,7 @@ namespace SseAssertions
         public override int Read(byte[] buffer, int offset, int count) { }
         public override System.Threading.Tasks.ValueTask<int> ReadAsync(System.Memory<byte> buffer, System.Threading.CancellationToken cancellationToken = default) { }
         public override System.Threading.Tasks.Task<int> ReadAsync(byte[] buffer, int offset, int count, System.Threading.CancellationToken cancellationToken) { }
-        [System.Runtime.CompilerServices.AsyncIteratorStateMachine(typeof(SseAssertions.SseStream.<ReadEventsAsync>d__25))]
+        [System.Runtime.CompilerServices.AsyncIteratorStateMachine(typeof(SseAssertions.SseStream.<ReadEventsAsync>d__28))]
         public System.Collections.Generic.IAsyncEnumerable<SseAssertions.SseEvent> ReadEventsAsync([System.Runtime.CompilerServices.EnumeratorCancellation] System.Threading.CancellationToken cancellationToken = default) { }
         public override long Seek(long offset, System.IO.SeekOrigin origin) { }
         public override void SetLength(long value) { }

@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-14: the first-frame assertions on an SseStream start from FirstFrame
+
+### Changed
+
+- **BREAKING:** **`HasFirstSseEvent` and `HasSseRetryDirectiveFirst` on an `SseStream`** now assert on `SseStream.FirstFrame` only. They no longer read from the stream's current position, so they do not wait on an idle stream for the cancellation token and they do not treat the second frame as the first. Overloads on `string`, `Stream`, and `HttpResponseMessage` are unchanged. A test that opened a stream and used `HasFirstSseEvent` to judge the event right after the server's retry control frame keeps that check by casting the stream, so the `Stream` overload reads from the current position: `Assert.That((Stream)sse).HasFirstSseEvent("target", ct)` (like before, it waits on an idle stream until the token cancels). `HasSseEvent` finds the event at any later position, so it does not check that nothing came first. `HasSseRetryDirectiveFirst` on an `SseStream` passes only when the first frame has a `retry:` directive before any non-empty `data:` field, and with several directives it compares the leading one.
+- **`TUnit.Assertions`** and **`TUnit.Core`** minimum versions raised from 1.90.6 to 1.92.1.
+
 ## [0.10.0] - 2026-12-08: the token without its name, WithAnyId, a producer-test recipe
 
 ### BREAKING
@@ -215,7 +222,8 @@ The 0.0.1 scope is intentionally narrow. The release exists to establish the rep
 
 Both namespaces ship in their respective shipped assemblies; both NuGet packages are independently versioned but evolve in lockstep at the v0.x stage.
 
-[unreleased]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.10.0...HEAD
+[unreleased]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.7.0...v0.8.0

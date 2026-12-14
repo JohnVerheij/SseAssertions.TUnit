@@ -38,12 +38,13 @@ public sealed class SseStream : Stream
     private readonly HttpResponseMessage _response;
     private readonly Stream _body;
 
-    private SseStream(HttpResponseMessage response, Stream body, SseStreamParser parser, SseEvent firstFrame)
+    private SseStream(HttpResponseMessage response, Stream body, SseStreamParser parser, SseFrame firstFrame)
     {
         _response = response;
         _body = body;
         Parser = parser;
-        FirstFrame = firstFrame;
+        FirstFrame = firstFrame.Event;
+        FirstFrameLeadingRetryMillis = firstFrame.LeadingRetryMillis;
     }
 
     /// <summary>Gets the HTTP response. Its headers and status are available; read the body through this
@@ -54,6 +55,11 @@ public sealed class SseStream : Stream
     /// <see cref="SseEvent.Data"/> is empty when the frame carried no data, such as a bare <c>retry:</c> or a
     /// comment.</summary>
     public SseEvent FirstFrame { get; }
+
+    /// <summary>Gets the first <c>retry:</c> value of <see cref="FirstFrame"/> that came before any non-empty
+    /// <c>data:</c> field, or <see langword="null"/> when there was none. <see cref="SseEvent.RetryMillis"/> keeps the
+    /// frame's last value instead.</summary>
+    internal int? FirstFrameLeadingRetryMillis { get; }
 
     /// <inheritdoc/>
     public override bool CanRead => true;
@@ -236,6 +242,6 @@ public sealed class SseStream : Stream
             throw new InvalidOperationException("The event stream ended before its first frame.");
         }
 
-        return new SseStream(response, body, parser, frame.Event);
+        return new SseStream(response, body, parser, frame);
     }
 }
