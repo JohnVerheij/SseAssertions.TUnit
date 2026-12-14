@@ -63,6 +63,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="SseAssertions.TUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Alphabetical per dpfa Proj0015 -->
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Sbom.Targets" PrivateAssets="all" />

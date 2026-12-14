@@ -138,6 +138,41 @@ internal sealed class SseStreamFirstFrameAssertionTests
         await Assert.That(async () => await nullStream.HasFirstSseEvent("retry", ct)).Throws<ArgumentNullException>();
     }
 
+    [Test]
+    public async Task HasSseRetryDirectiveFirst_DataBeforeRetryInTheFirstFrame_Fails(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var (sse, _) = await OpenAsync("data: x\nretry: 5\n\n", ct);
+        await using var stream = sse;
+
+        var message = await FailureOf(async () => await Assert.That(stream).HasSseRetryDirectiveFirst(ct));
+
+        await Assert.That(message).Contains("a data field appeared before the first retry directive");
+        await Assert.That(async () => await Assert.That(stream).HasSseRetryDirectiveFirst(5, ct)).Throws<AssertionException>();
+    }
+
+    [Test]
+    public async Task HasSseRetryDirectiveFirst_TwoRetryDirectives_ComparesTheLeadingOne(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var (sse, _) = await OpenAsync("retry: 5\nretry: 9\n\n", ct);
+        await using var stream = sse;
+
+        await Assert.That(stream).HasSseRetryDirectiveFirst(5, ct);
+        var message = await FailureOf(async () => await Assert.That(stream).HasSseRetryDirectiveFirst(9, ct));
+        await Assert.That(message).Contains("the leading retry directive was \"retry: 5\"");
+    }
+
+    [Test]
+    public async Task HasSseRetryDirectiveFirst_RetryBeforeDataInTheFirstFrame_Passes(CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var (sse, _) = await OpenAsync("retry: 5\ndata: x\n\n", ct);
+        await using var stream = sse;
+
+        await Assert.That(stream).HasSseRetryDirectiveFirst(5, ct);
+    }
+
     private static async Task<string> FailureOf(Func<Task> assertion)
     {
         try

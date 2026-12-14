@@ -50,7 +50,7 @@ internal sealed class SseStreamParser
                 if (_frame.ProcessLine(line))
                 {
                     var frame = _frame.TakeFrame(out var hadData);
-                    return new SseFrame(frame, hadData);
+                    return new SseFrame(frame, hadData, _frame.LastLeadingRetryMillis);
                 }
 
                 continue;
@@ -250,7 +250,7 @@ internal sealed class SseStreamParser
         }
 
         var frame = _frame.TakeFrame(out var hadData);
-        return hadData ? new SseFrame(frame, HadData: true) : null;
+        return hadData ? new SseFrame(frame, HadData: true, LeadingRetryMillis: _frame.LastLeadingRetryMillis) : null;
     }
 
     /// <summary>Reads more bytes into the buffer, making room first.</summary>

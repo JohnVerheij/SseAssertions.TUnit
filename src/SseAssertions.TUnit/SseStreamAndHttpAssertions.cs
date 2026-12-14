@@ -405,11 +405,11 @@ public static class SseStreamAndHttpAssertions
     }
 
     /// <summary>Asserts the first frame of an open <see cref="SseStream"/> sends a <c>retry:</c> directive before any
-    /// data-bearing event. Evaluates <see cref="SseStream.FirstFrame"/> only; the stream is not read and
+    /// non-empty <c>data:</c> field of that frame. Evaluates <see cref="SseStream.FirstFrame"/> only; the stream is not read and
     /// <paramref name="cancellationToken"/> only checks for cooperative cancellation.</summary>
     /// <param name="stream">The open SSE stream.</param>
     /// <param name="cancellationToken">Cooperative cancellation only; the assertion does not wait for more frames.</param>
-    /// <returns>An assertion that passes when the first frame carries a <c>retry:</c> directive.</returns>
+    /// <returns>An assertion that passes when the first frame carries a <c>retry:</c> directive before its data.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     [GenerateAssertion(ExpectationMessage = "to send a retry directive before any data")]
     public static Task<AssertionResult> HasSseRetryDirectiveFirst(
@@ -417,11 +417,11 @@ public static class SseStreamAndHttpAssertions
     {
         ArgumentNullException.ThrowIfNull(stream);
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(SseFormatAssertions.EvaluateRetryDirectiveFirst(stream.FirstFrame));
+        return Task.FromResult(SseFormatAssertions.EvaluateRetryDirectiveFirst(stream));
     }
 
     /// <summary>Asserts the first frame of an open <see cref="SseStream"/> sends a <c>retry:</c> directive before any
-    /// data-bearing event <em>and</em> that directive's value equals <paramref name="millis"/>. Evaluates
+    /// non-empty <c>data:</c> field of that frame <em>and</em> the leading directive's value equals <paramref name="millis"/>. Evaluates
     /// <see cref="SseStream.FirstFrame"/> only; the stream is not read and <paramref name="cancellationToken"/> only
     /// checks for cooperative cancellation.</summary>
     /// <param name="stream">The open SSE stream.</param>
@@ -436,7 +436,7 @@ public static class SseStreamAndHttpAssertions
     {
         ArgumentNullException.ThrowIfNull(stream);
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(SseFormatAssertions.EvaluateRetryDirectiveFirst(stream.FirstFrame, millis));
+        return Task.FromResult(SseFormatAssertions.EvaluateRetryDirectiveFirst(stream, millis));
     }
 
     /// <summary>Asserts the supplied <see cref="Stream"/> tears down cleanly when its read is
