@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using SseAssertions;
+using TUnit.Assertions.Core;
 
 namespace SseAssertions.TUnit;
 
@@ -36,8 +37,8 @@ internal sealed class SseEventIdsMatcher : ISseObserver
 
     /// <summary>Evaluates a whole parsed body, stopping where a streaming read would.</summary>
     /// <param name="events">The parsed events.</param>
-    /// <returns><see langword="null"/> when the expectation is met; otherwise the failure message.</returns>
-    internal string? Evaluate(IReadOnlyList<SseEvent> events) => SseStreamEvaluation.EvaluateParsed(this, events);
+    /// <returns>The assertion result.</returns>
+    internal AssertionResult Evaluate(IReadOnlyList<SseEvent> events) => SseStreamEvaluation.EvaluateParsed(this, events);
 
     /// <inheritdoc/>
     public SseOutcome? Observe(SseEvent evt)

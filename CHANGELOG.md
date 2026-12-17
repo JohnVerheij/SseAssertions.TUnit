@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`HasSseEvent`** lost the exception that the parser of `WithDataParsedAs` threw, and **`EndsCleanlyOnCancellation`** the one that ended the read. It is now the inner exception of the failure, so the test output shows its stack trace.
+
 ## [0.11.0] - 2026-12-14: the first-frame assertions on an SseStream start from FirstFrame
 
 ### Changed
