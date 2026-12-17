@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using SseAssertions;
+using TUnit.Assertions.Core;
 
 namespace SseAssertions.TUnit;
 
@@ -86,10 +87,10 @@ internal sealed class SseEventMatcher : ISseObserver
     /// <summary>Evaluates a whole parsed body: observes the events up to the end of the window, stopping once the
     /// outcome is decided, as a streaming read would.</summary>
     /// <param name="events">The parsed events from the receiver.</param>
-    /// <returns><see langword="null"/> when the expectation is met; otherwise the failure message.</returns>
+    /// <returns>The assertion result.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="events"/> is
     /// <see langword="null"/>.</exception>
-    internal string? Evaluate(IReadOnlyList<SseEvent> events)
+    internal AssertionResult Evaluate(IReadOnlyList<SseEvent> events)
     {
         ArgumentNullException.ThrowIfNull(events);
         return SseStreamEvaluation.EvaluateParsed(this, events);
@@ -109,7 +110,7 @@ internal sealed class SseEventMatcher : ISseObserver
             var (threw, exception, matched) = ParsedNarrow(evt.Data);
             if (threw)
             {
-                return new SseOutcome(SseFailureMessage.DataDeserializationFailed(_eventName, evt.Data, exception!));
+                return new SseOutcome(SseFailureMessage.DataDeserializationFailed(_eventName, evt.Data, exception!), exception);
             }
 
             if (!matched)

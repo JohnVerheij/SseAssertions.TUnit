@@ -40,7 +40,7 @@ internal static class SseStreamEvaluation
                 eventsRead++;
                 if (observer.Observe(evt) is { } outcome)
                 {
-                    return ToResult(outcome.Failure);
+                    return ToResult(outcome);
                 }
 
                 if (EndsWindow(observer, evt))
@@ -60,7 +60,7 @@ internal static class SseStreamEvaluation
         var failure = observer.Finish();
         if (windowEnded)
         {
-            return ToResult(failure);
+            return ToResult(new SseOutcome(failure));
         }
 
         if (failure is not null)
@@ -77,14 +77,14 @@ internal static class SseStreamEvaluation
     /// <summary>Runs the observer over parsed events, stopping where a streaming read would.</summary>
     /// <param name="observer">The expectation.</param>
     /// <param name="events">The parsed events of a whole body.</param>
-    /// <returns><see langword="null"/> when the expectation is met; otherwise the failure message.</returns>
-    public static string? EvaluateParsed(ISseObserver observer, IReadOnlyList<SseEvent> events)
+    /// <returns>The assertion result.</returns>
+    public static AssertionResult EvaluateParsed(ISseObserver observer, IReadOnlyList<SseEvent> events)
     {
         foreach (var evt in events)
         {
             if (observer.Observe(evt) is { } outcome)
             {
-                return outcome.Failure;
+                return ToResult(outcome);
             }
 
             if (EndsWindow(observer, evt))
@@ -93,13 +93,13 @@ internal static class SseStreamEvaluation
             }
         }
 
-        return observer.Finish();
+        return ToResult(new SseOutcome(observer.Finish()));
     }
 
     /// <summary>Gets whether <paramref name="evt"/> ends the observation window.</summary>
     private static bool EndsWindow(ISseObserver observer, SseEvent evt)
         => observer.Until is { } until && string.Equals(evt.EventName, until, StringComparison.Ordinal);
 
-    private static AssertionResult ToResult(string? failure)
-        => failure is null ? AssertionResult.Passed : AssertionResult.Failed(failure);
+    private static AssertionResult ToResult(SseOutcome outcome)
+        => outcome.Failure is { } failure ? AssertionResult.Failed(failure, outcome.Exception) : AssertionResult.Passed;
 }

@@ -92,8 +92,7 @@ public sealed class SseEventIdsAssertion : Assertion<string>
             return Task.FromResult(AssertionResult.Failed("the receiver was null"));
         }
 
-        var failure = _matcher.Evaluate(SseFrameParser.Parse(body));
-        return Task.FromResult(failure is null ? AssertionResult.Passed : AssertionResult.Failed(failure));
+        return Task.FromResult(_matcher.Evaluate(SseFrameParser.Parse(body)));
     }
 
     /// <inheritdoc/>

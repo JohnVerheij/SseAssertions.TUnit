@@ -527,15 +527,15 @@ public static class SseStreamAndHttpAssertions
             // An OperationCanceledException whose source is not the supplied token (most commonly a
             // TaskCanceledException from HttpClient.Timeout on a stalled server) is not the
             // cooperative teardown this assertion verifies, so it fails rather than passing silently.
-            return AssertionResult.Failed(ForeignCancellationMessage(ex));
+            return AssertionResult.Failed(ForeignCancellationMessage(ex), ex);
         }
         catch (IOException ex)
         {
-            return AssertionResult.Failed(SseFailureMessage.UncleanCancellation(ex));
+            return AssertionResult.Failed(SseFailureMessage.UncleanCancellation(ex), ex);
         }
         catch (HttpRequestException ex)
         {
-            return AssertionResult.Failed(SseFailureMessage.UncleanCancellation(ex));
+            return AssertionResult.Failed(SseFailureMessage.UncleanCancellation(ex), ex);
         }
         finally
         {
