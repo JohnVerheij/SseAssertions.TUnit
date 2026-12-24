@@ -1,7 +1,7 @@
 - name: Home
   href: index.md
 - name: API
-  href: api/SseAssertions.html
+  href: api/SseAssertions.yml
 - name: CHANGELOG
   href: changelog.md
 - name: Conventions
