@@ -15,9 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-25: failures keep the exception that caused them
+
+### Changed
+
+- **`TUnit.Assertions`** and **`TUnit.Core`** minimum versions raised from 1.92.1 to 1.95.10.
+
 ### Fixed
 
 - **`HasSseEvent`** lost the exception that the parser of `WithDataParsedAs` threw, and **`EndsCleanlyOnCancellation`** the one that ended the read. It is now the inner exception of the failure, so the test output shows its stack trace.
+- **`HasSseContentType`**, **`IsServerSentEventsStream`**, **`HasFirstSseEvent`**, **`HasSseRetryDirective`**, **`HasSseRetryDirectiveFirst`**, **`EndsCleanlyOnCancellation`**, and **`HasSseEventsInOrder`** on a stream or a response, lost the exception of a source that threw, such as a request that failed. It is now the inner exception too.
 
 ## [0.11.0] - 2026-12-14: the first-frame assertions on an SseStream start from FirstFrame
 
@@ -226,7 +233,8 @@ The 0.0.1 scope is intentionally narrow. The release exists to establish the rep
 
 Both namespaces ship in their respective shipped assemblies; both NuGet packages are independently versioned but evolve in lockstep at the v0.x stage.
 
-[unreleased]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.11.0...HEAD
+[unreleased]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/JohnVerheij/SseAssertions.TUnit/compare/v0.8.0...v0.9.0
